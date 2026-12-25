@@ -150,7 +150,11 @@ CRISIS_REPLY = ("আপনি এত কষ্টে আছেন জেনে �
 
 FIELDS = {"income": (r"আয়|বিক্রি|বিক্রয়|sales|income|revenue", "মাসিক বিক্রি/আয়"),
           "expense": (r"খরচ|ব্যয়|expenses?|cost", "মাসিক খরচ"),
-          "capital": (r"পুঁজি|মূলধন|বাজেট|capital|budget", "পুঁজি")}
+          "capital": (r"পুঁজি|মূলধন|বাজেট|capital|budget", "পুঁজি"),
+          "savings": (r"জমা|সঞ্চয়|savings?|saved", "জমার পরিমাণ"),
+          "debt": (r"ঋণ|লোন|কিস্তি|loan|debt", "ঋণ/কিস্তি")}
+EXPENSE_ITEMS = {"ভাড়া": r"ভাড়া|rent", "বেতন": r"বেতন|salary", "কাঁচামাল": r"কাঁচামাল|material",
+                 "বিদ্যুৎ বিল": r"বিদ্যুৎ|কারেন্ট বিল|electric", "যাতায়াত": r"যাতায়াত|পরিবহন|transport"}
 FIELD_Q = {k: nfc(f"আপনার {FIELDS[k][1]} কত?") for k in FIELDS}
 STOP = set(nfc("আমি আমার আপনি কি কী কেন কিভাবে কীভাবে করব করবো করে করা করতে করি পারি পারেন চাই হবে না এবং the a an is are i my how what why to do of").split())
 
@@ -421,6 +425,42 @@ def analyse(p):
     return line + "লাভ-ক্ষতি কিছুই নেই (ব্রেক-ইভেন)।"
 
 
+def parse_items(text):
+    """খরচের খাতভিত্তিক হিসাব, যেমন: ভাড়া ৫ হাজার, বেতন ১০ হাজার।"""
+    t = re.sub(r"(?<=\d),(?=\d)", "", nfc(text).translate(BN).lower())
+    mult = {"হাজার": 1e3, "লাখ": 1e5, "লক্ষ": 1e5, "কোটি": 1e7}
+    items = {}
+    for clause in re.split(r"[,;।?\n]| এবং | আর | and ", t):
+        m = re.search(r"(\d+(?:\.\d+)?)\s*(হাজার|লাখ|লক্ষ|কোটি)?", clause)
+        if not m or float(m[1]) * mult.get(m[2], 1) < 100:
+            continue
+        for label, rx in EXPENSE_ITEMS.items():
+            if has(rx, clause):
+                items[label] = float(m[1]) * mult.get(m[2], 1)
+    return items
+
+
+def profile_summary(p):
+    lines = [f"• {name}: {p[k]:,.0f} টাকা" for k, (_, name) in FIELDS.items() if k in p]
+    lines += [f"• খরচের খাত, {k}: {v:,.0f} টাকা" for k, v in p.get("expense_items", {}).items()]
+    if "type" in p:
+        lines.append(f"• ব্যবসার ধরন: {p['type']}")
+    if "channel" in p:
+        lines.append(f"• বিক্রির মাধ্যম: {p['channel']}")
+    return "\n".join(lines)
+
+
+def profile_insights(p):
+    out = []
+    if "income" in p and "expense" in p:
+        out.append(f"মাসিক আয় থেকে খরচ বাদ দিলে থাকে {p['income'] - p['expense']:,.0f} টাকা।")
+    if "savings" in p and p.get("expense"):
+        out.append(f"আপনার জমা দিয়ে প্রায় {p['savings'] / p['expense']:.1f} মাসের খরচ চলতে পারে।")
+    if "debt" in p and "savings" in p:
+        out.append(f"জমা ও ঋণ/কিস্তির পার্থক্য {p['savings'] - p['debt']:,.0f} টাকা।")
+    return " ".join(out)
+
+
 # ---------------- 6. Memory (SQLite) ----------------
 
 def db(sql, args=()):
@@ -671,37 +711,87 @@ def logical_guess_answer(question, info, verbs, profile):
     )
 
 
-def synthesize_all_categories(token, question, words, previous=None):
-    q_set = set(concepts(question)) | set(words)
-    mix = full_category_mix(words, previous)
-    best_cat, best_weight = mix[0]
-    best_label = CATEGORIES[best_cat][0]
-    lines = [f"সব ক্যাটাগরি মিলিয়ে সেরা দিক [{best_label} · {best_weight:.0%}] এবং যৌক্তিক সংশ্লেষ (সঠিক বা ভুল হতে পারে):"]
-    follow_qs = []
+def cross_department_answer(words, question, turn=0, token="", profile=None):
+    """ক্যাটাগরি না মিললে বিভিন্ন বিভাগ থেকে সবচেয়ে কাছাকাছি তথ্য বেছে উত্তর বানায়।"""
+    ranked = []
+    for cat, (label, keys, facts, _) in CATEGORIES.items():
+        keyhit = sum(any(similar(w, k) for k in nfc(keys).split()) for w in words)
+        scored = []
+        for fact in facts:
+            fact_words = tokens(fact)
+            overlap = sum(any(similar(w, f) for f in fact_words) for w in words)
+            closeness = difflib.SequenceMatcher(None, question, nfc(fact)).ratio()
+            scored.append((2 * overlap + keyhit + closeness, fact))
+        score, fact = max(scored)
+        ranked.append((score, cat, label, fact))
+    ranked.sort(reverse=True)
+    pool = ranked[:max(9, sum(r[0] >= 1 for r in ranked))]
+    start = (turn * 3) % len(pool)
+    picked = [pool[(start + i) % len(pool)] for i in range(3)]
+    lines = ["এ বিষয়ে সরাসরি তথ্য আমার কাছে নেই। তবে কয়েকটি বিভাগ থেকে কাছাকাছি কিছু কথা কাজে লাগতে পারে:"]
+    lines += [f"• {label}: {fact}" for _, _, label, fact in picked]
+    taught = [([q], a, "") for q, a in db("SELECT q,a FROM taught WHERE token=?", (token,))]
+    hit, _ = search_scored(question, taught + ENTRIES, threshold=0.45)
+    if hit:
+        lines.append(f"• কাছাকাছি জ্ঞানভান্ডারের তথ্য (আপনার প্রশ্নের হুবহু উত্তর নাও হতে পারে): {hit[1]}")
+    link = next((f"{a} {'বাড়লে' if s > 0 else 'কমলে'} {b} বাড়তে পারে" for a, b, s in CAUSES
+                 if has(r"(?:" + NODES.get(a, a) + r")", question)), None)
+    if link:
+        lines.append(f"• যুক্তির সম্পর্ক: {link}।")
+    insight = profile_insights(profile or {})
+    if insight and any(cat in ("finance", "sales", "planning", "risk", "growth") and score >= 1
+                       for score, cat, _, _ in picked_scores(ranked, picked)):
+        lines.append(f"• আপনার হিসাব অনুযায়ী: {insight}")
+    lines.append(f"সব মিলিয়ে: {picked[0][2]} দিকটি থেকে শুরু করে দেখতে পারেন, তবে এটি অনুমান।")
+    return "\n".join(lines), [(cat, 1 / 3) for _, cat, _, _ in picked]
 
-    for cat, weight in mix:
-        label, keys, facts, prompts = CATEGORIES[cat]
-        key_tokens = set(concepts(keys))
-        best_fact = max(
-            facts,
-            key=lambda f: sum(1 for t in q_set if any(similar(t, k) for k in key_tokens | set(concepts(f)))),
-        )
-        lines.append(f"• [{label} · {weight:.0%}] {best_fact}")
-        if prompts:
-            follow_qs.append(f"{prompts[0]} সম্পর্কে একটু জানাবেন?")
 
-    extras = []
-    for qs, ans, _ in ENTRIES:
-        if any(any(similar(t, k) for k in set(concepts(" ".join(qs) + " " + ans))) for t in q_set):
-            extras.append(f"নলেজ বেস: {ans}")
-    for q, a in db("SELECT q,a FROM taught WHERE token=? ORDER BY id DESC", (token,)):
-        if any(any(similar(t, k) for k in set(concepts(q + " " + a))) for t in q_set):
-            extras.append(f"আপনার শেখানো: {a}")
-    if extras:
-        lines.append("\nঅতিরিক্ত মিল:\n• " + "\n• ".join(extras[:3]))
+def picked_scores(ranked, picked):
+    return [r for r in ranked if r in picked]
 
-    lines.append("\nচাইলে `শেখো: প্রশ্ন = উত্তর` দিয়ে সঠিক উত্তর শিখিয়ে দিতে পারেন।")
-    return "\n".join(lines), follow_qs[:3], mix
+
+# ---------------- 4b. Repeat variation & follow-up guarantee ----------------
+
+REPEAT_LEADS = ["আবার জানতে চেয়েছেন, তাই একটু অন্যভাবে বলছি:", "আরেকটি দিক থেকে দেখা যাক:",
+                "সহজ করে আবার বলছি:", "এবার অন্যভাবে সাজিয়ে দিচ্ছি:", "প্রশ্নটি আবার এসেছে, তাই নতুন করে বলি:"]
+GENERIC_QUESTIONS = ["এর কোন অংশটি আরও বিস্তারিত জানতে চান?", "আপনি কোন পরিস্থিতি থেকে প্রশ্নটি করছেন?",
+                     "একটি উদাহরণ দিয়ে বুঝিয়ে দিলে কি সুবিধা হবে?", "এরপর কোন বিষয় নিয়ে কথা বলতে চান?"]
+SAFETY_QUESTION = "আপনি কি এই মুহূর্তে নিরাপদ আছেন, আর কাছে কেউ আছেন?"
+SAFETY_CONTINUE = ("আপনার কথা শুনছি। এখন একা থাকবেন না, বিশ্বস্ত একজনকে ফোন করুন বা কাছে ডাকুন। "
+                   "বিপদ মনে হলে এখনই বাংলাদেশে ৯৯৯, ভারতে ১১২ নম্বরে কল করুন।")
+
+
+def question_key(text):
+    return re.sub(r"\s+|[?।!]", "", nfc(text).lower()).rstrip(".")
+
+
+def repeat_count(token, question):
+    key = question_key(question)
+    rows = db("SELECT text FROM messages WHERE token=? AND role='user'", (token,))
+    return sum(question_key(t) == key for (t,) in rows)
+
+
+def vary_facts(facts, mix, turn):
+    if not turn or not facts:
+        return facts
+    pool = facts + [f for c, _ in mix for f in CATEGORIES[c][2] if f not in facts]
+    size = min(3, len(pool))
+    start = (turn * size) % len(pool)
+    return [pool[(start + i) % len(pool)] for i in range(size)]
+
+
+def final_followups(current, mix, asked, turn):
+    """প্রতিটি উত্তরের জন্য এক-দুটি ফলোআপ প্রশ্ন নিশ্চিত করে।"""
+    out = [q for q in current if q != "আরেকটু বলো"][:2]
+    topics = [t for c, _ in mix for t in CATEGORIES[c][3]]
+    pool = [f"{t} সম্পর্কে একটু জানাবেন?" for t in topics] + GENERIC_QUESTIONS
+    fresh = [q for q in pool if q not in asked] or pool[turn % len(pool):] + pool[:turn % len(pool)]
+    for q in fresh:
+        if len(out) >= 2:
+            break
+        if q not in out:
+            out.append(q)
+    return out
 
 
 def think(token, question, last, verbs=None):
@@ -760,38 +850,66 @@ def respond(token, conv, question, replying_to=""):
     words = tokens(" ".join(words_all)) + [v for v, _, _, _ in verbs if v in ("শেখা", "বেচা", "কেনা")]
     parts, ups, next_pending, mix = [], [], None, []
 
-    crisis = has(CRISIS, question.lower())
-    smart = None if crisis else think(token, question, last, verbs)
+    crisis = bool(has(CRISIS, question.lower()))
+    follow_safety = (not crisis and bool(last.get("urgent"))
+                     and (replying_to == SAFETY_QUESTION or (
+                         len(question.split()) <= 6
+                         and not question.startswith((nfc("শেখো"), nfc("মনে রাখো")))
+                         and not direct_answer(question)
+                         and not score_categories(tokens(question), None))))
+    urgent = crisis or follow_safety
+    turn = 0 if urgent else repeat_count(token, question)
+    crisis = urgent
+    note = None
+    if not crisis and has(r"(আমার (সব )?(তথ্য|প্রোফাইল)).*(মুছ|ডিলিট)", question):
+        profile.clear()
+        note = "আপনার প্রোফাইলের তথ্য মুছে দিয়েছি।"
+    elif (not crisis and not re.search(r"\d", question.translate(BN))
+          and has(r"আমার.*(প্রোফাইল|তথ্য|হিসাব|জমা|সঞ্চয়|আয়|খরচ|পুঁজি|ঋণ).*(কত|দেখাও|দেখান|জানাও|বলো|বলুন)", question)):
+        summary = profile_summary(profile)
+        note = (f"আপনার দেওয়া তথ্য:\n{summary}\n{profile_insights(profile)}".strip() if summary
+                else "আপনার প্রোফাইলে এখনও কোনো তথ্য নেই।")
+    smart = (note, "") if note else None if crisis else think(token, question, last, verbs)
     direct = None if crisis or smart else direct_answer(question)
     found = {} if crisis or smart or direct else parse_amounts(question, pending)
+    items = {} if crisis or smart or direct else parse_items(question)
+    if items:
+        profile.setdefault("expense_items", {}).update(items)
     if found:
         profile.update(found)
-    rule = None if crisis or smart or direct or found else next(
+    rule = None if crisis or smart or direct or found or items else next(
         (r for r in RULES if all(has(p, question.lower()) for p in r[1])), None)
 
     if crisis:
-        parts.append(CRISIS_REPLY)
+        parts.append(SAFETY_CONTINUE if follow_safety else CRISIS_REPLY)
     elif smart:
         parts.append(smart[0])
         if smart[1]:
             ups = ["আরেকটু বলো"]
     elif direct:
         parts.append(direct)
+    elif items and not found:
+        parts.append("খরচের খাত মনে রাখলাম:\n" + profile_summary({"expense_items": profile["expense_items"]})
+                     + f"\nএই খাতগুলোর মোট {sum(profile['expense_items'].values()):,.0f} টাকা।")
     elif rule:
         cat, _, reply, ask = rule
         parts.append(reply)
         ups, mix = [ask], [(cat, 1.0)] if cat else []
+        if turn and cat:
+            extra = CATEGORIES[cat][2]
+            parts.append("আরও একটি পরামর্শ: " + extra[(turn - 1) % len(extra)])
     elif intent in ("greeting", "thanks") and len(words) <= 3:
         parts.append("হ্যালো! আজ কোন বিষয় নিয়ে ভাবছেন?" if intent == "greeting" else "আপনাকেও ধন্যবাদ।")
     else:
         changed, slot_q, slot = business_slots(question, words_all, info, intent, profile, pending)
-        mix = score_categories(words, last.get("cats"))
+        # ফলোআপের জবাব হলে আগের প্রসঙ্গ ধরা হয়, নতুন প্রশ্ন হলে নয়
+        mix = score_categories(words, last.get("cats") if replying_to else None)
         if changed:
             mix = [("planning", 0.6), ("marketing", 0.4)]
         if found:
             mix = [("finance", 1.0)]
             parts.append("তথ্যটি মনে রাখলাম: " + ", ".join(f"{FIELDS[k][1]} {v:,.0f}" for k, v in found.items()))
-        if found or intent == "status" or (intent == "diagnose" and any(c == "finance" for c, _ in mix)):
+        if found or intent == "status" or (intent == "diagnose" and has(r"লাভ|ক্ষতি|লোকসান|টাকা|আয়|খরচ|profit|loss", question)):
             parts.append(analyse(profile))
         restated, ask = (None, None) if found or changed or slot_q else understand_statement(question, info, verbs)
         if restated:
@@ -799,19 +917,18 @@ def respond(token, conv, question, replying_to=""):
         if changed and "type" in profile:
             channel = f", বিক্রির মাধ্যম: {profile['channel']}" if "channel" in profile else ""
             parts.append(f"মনে রাখলাম, আপনার ব্যবসা: {profile['type']}{channel}।")
-        facts = retrieve(words, mix) if mix else []
-        generated = local_model(question, facts, [(r, t) for r, t, _ in rows])
+        facts = vary_facts(retrieve(words, mix), mix, turn) if mix else []
+        summary = profile_summary(profile)
+        generated = local_model(question, facts + ([summary] if summary else []), [(r, t) for r, t, _ in rows])
         if generated:
             parts.append(generated)
         elif facts and not found:
             lead = {"diagnose": "সম্ভাব্য কারণ যাচাই করতে এগুলো দেখুন:", "howto": "যেভাবে এগোতে পারেন:"}
             parts.append(lead.get(intent, "প্রাসঙ্গিক বিষয়গুলো:") + "\n• " + "\n• ".join(facts))
         elif not parts:
-            parts.append(logical_guess_answer(question, info, verbs, profile))
-            synth, synth_qs, synth_mix = synthesize_all_categories(token, question, words, last.get("cats"))
-            parts.append(synth)
-            mix = synth_mix
-            ups = synth_qs
+            text, mix = cross_department_answer(words, question, turn, token, profile)
+            parts.append(text)
+            ups = [GENERIC_QUESTIONS[(turn + i) % len(GENERIC_QUESTIONS)] for i in (0, 1)]
         if slot_q or ask:
             ups, next_pending = [slot_q or ask], slot
         elif not ups:
@@ -820,20 +937,30 @@ def respond(token, conv, question, replying_to=""):
 
     # শেষ সুরক্ষা: কোনো উত্তরই তৈরি না হলে
     if not parts:
-        parts.append(logical_guess_answer(question, info, verbs, profile))
-        synth, synth_qs, synth_mix = synthesize_all_categories(token, question, words, last.get("cats"))
-        parts.append(synth)
-        mix = mix or synth_mix
-        ups = ups or synth_qs
+        text, mix = cross_department_answer(words, question, turn, token, profile)
+        parts.append(text)
+
+    if turn:
+        parts.insert(0, REPEAT_LEADS[(turn - 1) % len(REPEAT_LEADS)])
+
+    asked = [q for _, _, m in rows if m for q in safe_json(m, {}).get("followups", [])]
+    if urgent:
+        ups, next_pending = [SAFETY_QUESTION], None
+        parts.append(SAFETY_QUESTION)
+    else:
+        more = ["আরেকটু বলো"] if "আরেকটু বলো" in ups else []
+        questions = final_followups(ups, mix, asked, turn)
+        parts.append("\n".join(questions))
+        ups = questions + more
 
     db("UPDATE users SET profile=? WHERE token=?", (json.dumps(profile, ensure_ascii=False), token))
     answer = "\n\n".join(parts)
     meta = {"detail": smart[1] if smart else "", "cats": [c for c, _ in mix] or last.get("cats", []),
-            "pending": next_pending, "followups": ups,
+            "pending": next_pending, "followups": ups, "urgent": urgent,
             "mix": [f"{CATEGORIES[c][0]} {w:.0%}" for c, w in mix] + notes}
     for role, text, m in (("user", question, ""), ("assistant", answer, json.dumps(meta, ensure_ascii=False))):
         db("INSERT INTO messages(token,conv,role,text,meta) VALUES(?,?,?,?,?)", (token, conv, role, text, m))
-    return {"answer": answer, "followups": ups, "mix": meta["mix"]}
+    return {"answer": answer, "followups": ups, "mix": meta["mix"], "urgent": urgent}
 
 
 # ---------------- 9. Chat interface ----------------
@@ -867,10 +994,19 @@ function chips(list){for(const q of list){const b=document.createElement("button
  b.onclick=()=>{if(q==="আরেকটু বলো"){$("q").value=q;send();return}replying=q;$("q").placeholder="উত্তর লিখুন: "+q;$("q").focus()};$("log").append(b)}}
 async function load(){reset();const d=await api("history");$("log").textContent="";
  d.messages.forEach(m=>add(m[1],m[0]));$("hist").replaceChildren(new Option("ইতিহাস",""),...d.convs.map(c=>new Option(c[1].slice(0,25),c[0])))}
+const THINK_MIN=60,THINK_MAX=120;  // "ভাবছি" কত সেকেন্ড দেখাবে
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function lock(on){for(const id of["send","new","clear","hist"])$(id).disabled=on}
 async function send(){const q=$("q").value.trim();if(!q||$("send").disabled)return;const reply_to=replying;reset();
- $("q").value="";$("send").disabled=true;add(q,"user");
- try{const d=await api("chat",{message:q,reply_to});add(d.answer,"",d.mix.join("\\n"));chips(d.followups)}
- catch(e){add("পাঠানো যায়নি: "+e.message,"");$("q").value=q}$("send").disabled=false}
+ $("q").value="";lock(true);add(q,"user");
+ const wait=document.createElement("div");wait.className="m";wait.textContent="ভাবছি…";$("log").append(wait);wait.scrollIntoView();
+ const start=Date.now(),total=(THINK_MIN+Math.random()*(THINK_MAX-THINK_MIN))*1000;
+ const tick=setInterval(()=>{const s=Math.floor((Date.now()-start)/1000);wait.textContent="ভাবছি"+".".repeat(s%3+1)+" ("+s+" সেকেন্ড)"},1000);
+ try{const d=await api("chat",{message:q,reply_to});
+  if(!d.urgent)await sleep(Math.max(0,total-(Date.now()-start)));
+  wait.remove();add(d.answer,"",d.mix.join("\\n"));chips(d.followups)}
+ catch(e){wait.remove();add("পাঠানো যায়নি: "+e.message,"");$("q").value=q}
+ finally{clearInterval(tick);lock(false)}}
 $("send").onclick=send;$("q").onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing)send()};
 $("new").onclick=()=>{conv=String(Date.now());load()};
 $("clear").onclick=async()=>{if(confirm("এই কথোপকথন মুছবেন?")){await api("clear");load()}};
