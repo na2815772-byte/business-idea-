@@ -753,6 +753,20 @@ def respond(token, conv, question, replying_to=""):
             ups, next_pending = followups(mix, profile, asked)
 
     if not parts:
+    # সব ক্যাটাগরি থেকে সংগৃহীত তথ্য/সারাংশ একত্রিত করা
+    combined_notes = []
+    for category_name, items in categories_data.items():
+        if items:
+            summary = " ; ".join(str(item) for item in items[:3])
+            combined_notes.append(f"{category_name}: {summary}")
+
+    if combined_notes:
+        parts.append(
+            "সরাসরি মিল পাওয়া যায়নি, তবে সংশ্লিষ্ট ক্যাটাগরিগুলোর তথ্য নিচে দেওয়া হলো:\n"
+            + "\n".join(combined_notes)
+        )
+    else:
+        parts.append("দুঃখিত, এই বিষয়ে কোনো তথ্য পাওয়া যায়নি।")
         parts.append(logical_guess_answer(question, info, verbs, profile))
         synth, synth_qs, synth_mix = synthesize_all_categories(token, question, words, last.get("cats"))
         parts.append(synth)
