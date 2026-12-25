@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard | Business Idea</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:radial-gradient(900px 500px at 85% 0,#0d5a3a66,transparent),#02120c;color:#f2fbf6;min-height:100vh}
+.card{position:relative;background:linear-gradient(145deg,#0a3526,#041c13);border:1px solid #35b98140;border-radius:16px;padding:16px;box-shadow:inset 0 1px 0 #ffffff1c,inset 0 -18px 30px #0003,0 2px 0 #010b07,0 18px 36px #0009;min-width:0;transition:transform .25s,border-color .25s}
+main .card:hover{transform:translateY(-3px);border-color:#4dffaa80}
+.brand{font-size:21px;font-weight:800}.brand span,.g{color:#1df58a}
+small{color:#a9cdbd}
+.me{text-align:center;overflow-wrap:anywhere}.me img{width:104px;height:104px;border-radius:50%;border:3px solid #1df58a;object-fit:cover}
+aside{position:fixed;inset:0 auto 0 0;width:min(300px,86vw);z-index:20;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px;background:linear-gradient(165deg,#0a3a28,#02140e 70%);box-shadow:20px 0 60px #000b;transform:translateX(-105%);visibility:hidden;transition:.35s cubic-bezier(.2,.8,.2,1)}
+aside>*{flex:none}
+body.open aside{transform:none;visibility:visible}
+.shade{position:fixed;inset:0;background:#0009;backdrop-filter:blur(4px);z-index:19;display:none}body.open .shade{display:block}
+nav a,.side{display:flex;align-items:center;gap:12px;width:100%;margin-bottom:9px;padding:12px 14px;border-radius:12px;color:#fff;text-decoration:none;text-align:left;font:700 15px 'Plus Jakarta Sans',sans-serif;cursor:pointer;border:1px solid #ffffff14;background:linear-gradient(#154c36,#08281b);box-shadow:inset 0 1px 0 #ffffff26,0 4px 0 #010d08,0 8px 14px #0007;transition:.15s}
+nav a.on,nav a:hover,.side:hover{color:#022014;background:linear-gradient(#7dffc0,#19dc7c 55%,#0aa65a)}
+svg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+main{max-width:1280px;margin:auto;padding:14px;display:grid;gap:14px;grid-template-columns:repeat(6,minmax(0,1fr));align-content:start}
+.full{grid-column:1/-1}.two{grid-column:span 2}.four{grid-column:span 4}
+.top{display:flex;gap:10px}
+input,select,textarea{font:inherit;background:#03180f;color:#fff;border:1px solid #1d6a4b;border-radius:12px;padding:10px 14px;width:100%}
+button{font:700 14px 'Plus Jakarta Sans',sans-serif;cursor:pointer}
+.btn,.tools button,.icon{border:1px solid #ffffff55;box-shadow:inset 0 2px 1px #ffffff66,inset 0 -3px 6px #0004,0 5px 0 #055531,0 12px 22px #0008;transition:transform .12s,box-shadow .12s,filter .2s}
+.btn{background:linear-gradient(#a6ffd3,#2cf293 45%,#08b862);color:#022014;border-radius:30px;padding:10px 20px}
+.icon{background:linear-gradient(#1d6347,#08281b);color:#fff;border-radius:12px;padding:8px 12px;min-width:46px;height:46px;font-size:18px}
+.btn:hover,.tools button:hover,.icon:hover{filter:brightness(1.12)}
+.btn:active,.tools button:active,.icon:active,nav a:active{transform:translateY(4px);box-shadow:inset 0 2px 6px #0006,0 1px 0 #055531}
+.dots{font-size:24px;line-height:1}
+.hero{background:linear-gradient(110deg,#06301f 45%,#0b8f52);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:26px}
+.hero h1{font-size:clamp(22px,3vw,34px)}.hero p{margin:8px 0 14px}
+.stat b{display:block;font-size:30px}.stat svg{width:100%;height:40px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}.head select{width:auto}
+.link{background:none;border:0;color:#1df58a}
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tools button{border-radius:14px;color:#fff;padding:18px 4px;background:linear-gradient(#45b8ff,#0768bd)}.tools button:nth-child(2){background:linear-gradient(#a174ff,#51259c)}.tools button:nth-child(3){background:linear-gradient(#35e596,#067a43)}
+.row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #1d6a4b66;overflow-wrap:anywhere}
+.donut{width:132px;height:132px;border-radius:50%;flex:none;-webkit-mask:radial-gradient(circle,#0000 46%,#000 47%);mask:radial-gradient(circle,#0000 46%,#000 47%)}
+.dw{filter:drop-shadow(0 10px 8px #000c);flex:none}
+.flex{display:flex;gap:16px;align-items:center}
+#chart{margin:8px 0;padding:8px;border-radius:14px;background:linear-gradient(#010d0899,#06291c66);box-shadow:inset 0 3px 12px #000a}
+.draw{stroke-dasharray:1;animation:draw 1.2s ease}@keyframes draw{from{stroke-dashoffset:1}}
+footer{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+dialog{margin:auto;width:min(92vw,400px);background:#062a1c;color:#fff;border:1px solid #1df58a;border-radius:18px;padding:20px}
+dialog::backdrop{background:#000b}dialog label{display:block;margin:10px 0 4px}
+#load{position:fixed;inset:0;z-index:30;display:none;place-items:center;background:#02120ccc;backdrop-filter:blur(8px)}
+#load i{width:74px;height:74px;border-radius:50%;background:conic-gradient(#0000,#2cf293,#c8ffe4);-webkit-mask:radial-gradient(circle,#0000 58%,#000 60%);mask:radial-gradient(circle,#0000 58%,#000 60%);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+@media(max-width:1100px){.two,.four{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:2s!important;transition:none!important}.draw{animation:none}}
+</style></head><body>
+<div class="shade" onclick="menu(false)"></div><div id="load"><i></i></div>
+<aside>
+  <button class="icon" onclick="menu(false)" aria-label="Close menu">✕</button>
+  <div class="brand">📈 Business <span>Idea</span><br><small>Dream • Plan • Grow</small></div>
+  <div class="card me"><img id="pic" alt="Profile"><h3 id="name"></h3><small id="info"></small><div class="g">👑 Business Member</div></div>
+  <nav>
+    <a class="on" href="#" onclick="goHome(event)"><svg class="ic" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v11h5v-6h4v6h5V10"/></svg>Home</a><a href="analytics.html"><svg class="ic" viewBox="0 0 24 24"><path d="M5 21v-7M12 21V9M19 21V4"/></svg>Analytics</a><a href="tools.html"><svg class="ic" viewBox="0 0 24 24"><path d="M15 4a5 5 0 0 0-5 7l-7 7 3 3 7-7a5 5 0 0 0 7-6l-3 3-3-1-1-3z"/></svg>Tools</a>
+    <a href="financial.html"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2v20M17 6H10a3 3 0 0 0 0 6h4a3 3 0 0 1 0 6H6"/></svg>Financial</a><a href="business-ideas.html"><svg class="ic" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3 11v1h6v-1a6 6 0 0 0-3-11z"/></svg>Business Ideas</a><a href="profile.html"><svg class="ic" viewBox="0 0 24 24"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Profile</a>
+  </nav>
+  <div class="card me">🚀<br><b>Grow Your Business</b><br><small>With Smart Ideas!</small><br><br><button class="btn" onclick="ideas()">Explore Ideas →</button></div>
+  <button class="side card" data-logout onclick="localStorage.setItem('bi_out','1');location.href='index.html'"><svg class="ic" viewBox="0 0 24 24"><path d="M10 4H4v16h6M15 8l4 4-4 4M19 12H9"/></svg>Logout</button>
+</aside>
+<main>
+  <div class="full top"><button class="icon dots" onclick="menu(true)" aria-label="Open menu">⋮</button><input id="q" type="search" placeholder="Search your ideas and activity... (press Enter)"><button class="icon" data-go="profile.html" aria-label="Profile">👤</button><button class="icon" onclick="activity()" aria-label="Notifications">🔔</button><button class="icon" onclick="location.href='create-profile.html?edit=1'" aria-label="Settings">⚙️</button></div>
+  <section class="card hero full"><div><h1>Welcome back, <span class="g" id="hello"></span>! 👋</h1><p>Let’s turn your ideas into a successful business journey.</p><button class="btn" onclick="ideas()">Explore Business Ideas →</button></div><h3>“Dream Big,<br>Plan Smart,<br>Grow Faster.” 🌱</h3></section>
+  <div class="card stat two">💰 Total Revenue<div id="s0"></div></div>
+  <div class="card stat two">👛 Total Expenses<div id="s1"></div></div>
+  <div class="card stat two">🏆 Net Profit<div id="s2"></div></div>
+  <section class="card four"><div class="head"><h3>📊 Business Performance</h3><select id="range" onchange="render()"><option value="6">Last 6 Months</option><option value="12">Last 12 Months</option></select></div>
+    <small><span class="g">● Revenue</span> &nbsp; <span style="color:#ffa21f">● Expenses</span> &nbsp; <span style="color:#ffe59a">● Profit</span></small><svg id="chart" viewBox="0 0 600 290" width="100%"></svg>
+    <button class="btn" onclick="addEntry()">+ Add Income / Expense</button></section>
+  <section class="card two"><h3 class="head">🔧 Quick Tools</h3><div class="tools"><button onclick="calc(0)">🧮<br>Profit</button><button onclick="calc(1)">📊<br>ROI</button><button onclick="calc(2)">⚖️<br>Break-Even</button></div>
+    <div class="head" style="margin-top:18px"><h3>🕘 Recent Activity</h3><button class="link" onclick="activity()">View All →</button></div><div id="acts"></div></section>
+  <section class="card two"><div class="head"><h3>⭐ My Business Ideas</h3><button class="link" onclick="ideas()">View All →</button></div><div id="idea"></div></section>
+  <section class="card two"><h3 class="head">📄 Financial Summary</h3><div class="flex"><div class="dw"><div class="donut" id="donut"></div></div><div id="legend"></div></div></section>
+  <section class="card two"><h3>🚀 Keep Going! 🏆</h3><p id="goal" style="margin:10px 0"></p><button class="btn" onclick="setGoal()">Set New Goal →</button></section>
+  <footer><div><button class="link" onclick="show('About','<p>Business Idea helps you plan and track your business.</p>')">About</button> | <button class="link" onclick="show('Help &amp; Guide','<p>Add your income, expenses and savings. The dashboard updates by itself.</p>')">Help &amp; Guide</button> | <button class="link" onclick="show('Contact','<p>Add your contact details here.</p>')">Contact</button></div><small>© 2026 Business Idea. All rights reserved. Built with ❤️ for Entrepreneurs</small></footer>
+</main>
+<script>
+// অন্য পেজে যাওয়ার সময় স্পিনার ঘুরবে
+addEventListener('click', e => {
+  const el = e.target.closest('a,button');
+  if (!el || el.hasAttribute('data-logout')) return;
+  const url = el.getAttribute('href') || el.dataset.go;
+  if (url && url !== '#') {
+    e.preventDefault(); e.stopImmediatePropagation();
+    document.getElementById('load').style.display = 'grid';
+    setTimeout(() => location.href = url, 900);
+  }
+}, true);
+addEventListener('pageshow', () => document.getElementById('load').style.display = 'none');
+</script>
+<dialog id="box"><h3 id="title"></h3><form id="form"></form><button class="link" style="margin-top:14px" onclick="box.close()">Close</button></dialog>
+<script>
+const $=id=>document.getElementById(id), box=$('box');
+let me=null; try{me=JSON.parse(localStorage.getItem('bi_profile'))}catch(e){}
+if(!me) location.replace('create-profile.html');
+me=me||{name:'',email:'',country:'',photo:''};
+const KEY='bi_data_'+me.email.toLowerCase();
+let d={entries:[],ideas:[],acts:[],goal:0};
+try{d=clean(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
+// সেভ করা ডেটার গঠন অন্য রকম বা অসম্পূর্ণ হলেও ড্যাশবোর্ড যেন বন্ধ না হয়
+function clean(raw){
+  raw=raw&&typeof raw==='object'?raw:{};
+  const list=v=>Array.isArray(v)?v.filter(x=>x!=null):[];
+  const types={revenue:'Revenue',income:'Revenue',expense:'Expense',expenses:'Expense',saving:'Saving',savings:'Saving'};
+  return {...raw,
+    entries:list(raw.entries).map(e=>({...e,type:types[String(e.type).toLowerCase()]||e.type,amount:+e.amount||0,month:String(e.month||e.date||ym(new Date())).slice(0,7)})),
+    ideas:list(raw.ideas).map(i=>typeof i==='string'?{title:i,about:''}:{...i,title:String(i.title||i.name||'Untitled'),about:String(i.about||i.description||i.details||'')}),
+    acts:list(raw.acts).map(a=>typeof a==='string'?{text:a,at:Date.now()}:{text:String(a.text||''),at:a.at||Date.now()}),
+    todos:list(raw.todos).map(String),
+    goal:+raw.goal||0};
+}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money=n=>(n<0?'-$':'$')+Math.abs(n).toLocaleString('en-US',{maximumFractionDigits:2});
+const ym=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0');
+const month=i=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth()-i,1)};
+const sum=(t,m)=>d.entries.filter(e=>e.type===t&&(!m||e.month===m)).reduce((a,e)=>a+e.amount,0);
+function save(text){
+  d.acts.unshift({text,at:Date.now()});d.acts=d.acts.slice(0,30);
+  try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){alert('Could not save data in this browser.')}
+  render();
+}
+let uid=0;
+function line(a,max,w,h,color){
+  const p=a.map((v,i)=>[40+i*(w-50)/(a.length-1),h-v/max*(h-10)]), id='g'+(++uid);
+  const path=p.map((c,i)=>{if(!i)return 'M'+c;const q=p[i-1],m=(q[0]+c[0])/2;return `C${m},${q[1]} ${m},${c[1]} ${c}`}).join(' ');
+  return `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${color}" stop-opacity=".45"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>
+  <path d="${path} L${p[p.length-1][0]},${h} L40,${h}Z" fill="url(#${id})"/>
+  <path class="draw" pathLength="1" d="${path}" fill="none" stroke="${color}" stroke-width="3.5" stroke-linecap="round" style="filter:drop-shadow(0 5px 4px ${color}99)"/>`
+  +p.map((c,i)=>`<circle cx="${c[0]}" cy="${c[1]}" r="5" fill="${color}" stroke="#fff" stroke-width="2"><title>${a[i]}</title></circle>`).join('');
+}
+function menu(open){document.body.classList.toggle('open',open)}
+function goHome(e){
+  e.preventDefault();menu(false);$('load').style.display='grid';
+  setTimeout(()=>{$('load').style.display='none';scrollTo(0,0);render()},1000);
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
+function render(){
+  const n=+$('range').value, ms=[...Array(n)].map((_,i)=>month(n-1-i));
+  const rev=ms.map(m=>sum('Revenue',ym(m))), exp=ms.map(m=>sum('Expense',ym(m))), pro=rev.map((v,i)=>v-exp[i]);
+  [rev,exp,pro].forEach((a,i)=>{
+    const now=a[n-1], old=a[n-2], low=Math.min(0,...a), pos=a.map(v=>v-low);
+    const change=old?((now-old)/Math.abs(old)*100).toFixed(1)+'% vs last month':'No data for last month';
+    $('s'+i).innerHTML=`<b>${money(now)}</b><small>This month · ${change}</small><svg viewBox="0 0 300 50">${line(pos,Math.max(1,...pos),300,45,i===1?'#ff6b73':'#1df58a')}</svg>`;
+  });
+  const vals=['Revenue','Expense','Saving'].map(t=>sum(t)), total=vals.reduce((a,b)=>a+b,0), pc=vals.map(v=>total?v/total*100:0);
+  $('donut').style.background=total?`conic-gradient(#1df58a ${pc[0]}%,#ffa21f 0 ${pc[0]+pc[1]}%,#2b8cff 0)`:'#1d6a4b';
+  $('legend').innerHTML=['🟢 Income','🟠 Expenses','🔵 Savings'].map((t,i)=>`<p>${t} <b>${Math.round(pc[i])}%</b></p>`).join('');
+  $('acts').innerHTML=actRows(3);
+  const last=d.ideas[0];
+  $('idea').innerHTML=last?`<h4>🏪 ${esc(last.title)}</h4><p><small>${esc(last.about.slice(0,80))}</small></p><br><button class="btn" onclick="ideas()">View Details →</button>`:`<p>No ideas yet.</p><br><button class="btn" onclick="addIdea()">+ Add Idea</button>`;
+  const p=sum('Revenue',ym(month(0)))-sum('Expense',ym(month(0)));
+  $('goal').textContent=d.goal?`Monthly profit goal: ${money(d.goal)}. You reached ${Math.max(0,Math.round(p/d.goal*100))}%.`:'Set a monthly profit goal to track your progress.';
+}
+function actRows(n){return d.acts.slice(0,n).map(a=>`<div class="row"><span>${esc(a.text)}</span><small>${new Date(a.at).toLocaleDateString()}</small></div>`).join('')||'<small>No activity yet.</small>'}
+function show(title,html,submit){
+  menu(false);
+  $('title').innerHTML=title;$('form').innerHTML=html;
+  $('form').onsubmit=e=>{e.preventDefault();submit&&submit(Object.fromEntries(new FormData($('form'))))};
+  if(!box.open) box.showModal();
+}
+const field=(label,name,type='number')=>`<label>${label}</label><input name="${name}" type="${type}" ${type==='number'?'min="0" step="any"':''} required>`;
+const go=t=>`<br><br><button class="btn">${t}</button>`;
+function addEntry(){
+  show('Add Entry',`<label>Type</label><select name="type"><option>Revenue</option><option>Expense</option><option>Saving</option></select>${field('Amount ($)','amount')}<label>Month</label><input name="month" type="month" value="${ym(new Date())}" required>`+go('Save'),
+  v=>{d.entries.push({type:v.type,amount:+v.amount,month:v.month});box.close();save(`${v.type} added: ${money(+v.amount)}`)});
+}
+function addIdea(){
+  show('New Business Idea',field('Title','title','text')+'<label>Details</label><textarea name="about" rows="4" required></textarea>'+go('Add Idea'),
+  v=>{d.ideas.unshift(v);box.close();save('New business idea: '+v.title)});
+}
+function ideas(){
+  show('My Business Ideas',d.ideas.map(i=>`<div class="row"><div><b>${esc(i.title)}</b><br><small>${esc(i.about)}</small></div></div>`).join('')+'<br><button type="button" class="btn" onclick="addIdea()">+ Add Idea</button>');
+}
+function activity(){show('Recent Activity',actRows(30))}
+function setGoal(){show('Set New Goal',field('Monthly profit goal ($)','goal')+go('Save'),v=>{d.goal=+v.goal;box.close();save('New goal set: '+money(d.goal))})}
+function calc(k){
+  const c=[['Profit Calculator',['Revenue ($)','Cost ($)'],(a,b)=>'Profit: '+money(a-b)],
+    ['ROI Calculator',['Investment ($)','Total return ($)'],(a,b)=>a?'ROI: '+((b-a)/a*100).toFixed(1)+'%':'Investment must be above 0'],
+    ['Break-Even Calculator',['Fixed cost ($)','Price per unit ($)','Variable cost per unit ($)'],(a,b,v)=>b>v?'Break-even: '+Math.ceil(a/(b-v))+' units':'Price must be higher than variable cost']][k];
+  show(c[0],c[1].map((l,i)=>field(l,'f'+i)).join('')+go('Calculate')+'<h3 id="out" class="g"></h3>',v=>{
+    const r=c[2](...Object.values(v).map(Number));save(c[0]+' — '+r);$('out').textContent=r});
+}
+$('q').onkeydown=e=>{
+  const q=e.target.value.trim().toLowerCase();
+  if(e.key!=='Enter'||!q)return;
+  const hits=[...d.ideas.map(i=>i.title),...d.acts.map(a=>a.text)].filter(t=>t.toLowerCase().includes(q));
+  show('Search Results',hits.map(t=>`<div class="row">${esc(t)}</div>`).join('')||'<p>Nothing found.</p>');
+};
+$('pic').src=me.photo;$('name').textContent=$('hello').textContent=me.name;
+$('info').innerHTML=esc(me.country)+'<br>'+esc(me.email);
+render();
+// লগ আউট অবস্থায় থাকলে আবার ঢোকার বাটন দেখাবে
+function loggedOut(){
+  if(!localStorage.getItem('bi_out'))return;
+  show('আপনি লগ আউট করেছেন','<p>চালিয়ে যেতে আবার ঢুকুন।</p>'+go('আবার ঢুকুন'),()=>{localStorage.removeItem('bi_out');box.close()});
+}
+box.addEventListener('close',loggedOut);
+</script>
+<script>
+(() => {
+document.head.insertAdjacentHTML('beforeend', `<style>
+aside{background:linear-gradient(170deg,#12452f,#04150e 45%,#010a07);border-right:1px solid #d9b45a66}
+aside .me{border-color:#d9b45a88;background:radial-gradient(circle at 50% 0,#1d6a4b,#06241a 70%)}
+#pic{width:112px;height:112px;padding:4px;border:0;background:conic-gradient(#f8e3a1,#b8892e,#fff3c4,#9c7324,#f8e3a1);box-shadow:0 10px 24px #000a}
+aside nav a,aside .side{padding:9px 12px;border:1px solid #d9b45a55;background:linear-gradient(180deg,#1b4c39,#0a271c 55%,#061a13);color:#fdf3d4}
+aside nav a svg.ic,aside .side svg.ic{width:36px;height:36px;padding:8px;border-radius:11px;color:#3a2800;background:linear-gradient(145deg,#fff1b8,#e0b44c 50%,#a47718);box-shadow:inset 0 1px 1px #fff,0 3px 6px #0008}
+aside nav a.on,aside nav a:hover,aside .side:hover{color:#2b1d00;background:linear-gradient(180deg,#fff0b5,#e5bb55 55%,#b98a26)}
+aside nav a.on svg.ic,aside nav a:hover svg.ic{background:#06241a;color:#ffe59a}
+#chart{touch-action:manipulation}#chart g{cursor:pointer}#chart g:hover rect{filter:brightness(1.25)}
+#tip{min-height:42px;margin:6px 0 12px;color:#ffe59a;font-weight:700}
+.kpi b{display:block;font-size:24px;color:#ffe59a}
+.mini{background:none;border:0;color:#ff8f96;padding:4px 8px}
+</style>`);
+
+document.querySelector('footer').insertAdjacentHTML('beforebegin', `
+<div class="card kpi two">📐 লাভের হার<b id="k0"></b><small>এই মাস</small></div>
+<div class="card kpi two">🏦 মোট সঞ্চয়<b id="k1"></b><small>সব মাস মিলিয়ে</small></div>
+<div class="card kpi two">🥇 সেরা মাস<b id="k2"></b><small>গত ১২ মাসে সবচেয়ে বেশি লাভ</small></div>
+<section class="card four"><div class="head"><h3>🧾 সাম্প্রতিক লেনদেন</h3><button class="btn" id="csv">CSV ডাউনলোড</button></div><div id="tx"></div></section>
+<section class="card two"><h3 class="head">✅ আজকের কাজ</h3><form id="tf" class="top"><input id="ti" placeholder="নতুন কাজ লিখুন" required><button class="btn">যোগ</button></form><div id="todos"></div></section>`);
+
+const home = document.querySelector('nav a');
+home.setAttribute('href', '#');
+if (!me.photo) $('pic').src = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#0f4a33"/><circle cx="50" cy="38" r="18" fill="#ffe59a"/><path d="M16 96c4-44 64-44 68 0" fill="#ffe59a"/></svg>');
+$('chart').insertAdjacentHTML('afterend', '<div id="tip"></div>');
+
+function chart() {
+  const n = +$('range').value;
+  const data = [...Array(n)].map((_, i) => {
+    const m = month(n - 1 - i), r = sum('Revenue', ym(m)), e = sum('Expense', ym(m));
+    return { name: m.toLocaleString('en', { month: 'short' }), r, e, p: r - e };
+  });
+  const hi = Math.max(100, ...data.map(x => Math.max(x.r, x.e))), lo = Math.min(0, ...data.map(x => x.p));
+  const Y = v => 20 + (hi - v) / (hi - lo) * 230, step = 540 / n, X = i => 55 + step * i + step / 2, w = step * .32;
+  const short = v => Intl.NumberFormat('en', { notation: 'compact' }).format(v);
+  const bar = (x, v, c) => `<rect x="${x}" y="${Y(v)}" width="${w}" height="${Y(0) - Y(v)}" rx="4" fill="url(#${c})"/>`;
+  const grad = (id, a, b) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+  $('chart').setAttribute('viewBox', '0 0 600 290');
+  $('chart').innerHTML = `<defs>${grad('gr', '#8dffc6', '#067a43')}${grad('ge', '#ffd08a', '#c2620a')}</defs>`
+    + [0, .25, .5, .75, 1].map(f => `<path d="M55 ${Y(hi * f)}H595" stroke="#ffffff1f" stroke-dasharray="4 5"/><text x="0" y="${Y(hi * f) + 5}" fill="#a9cdbd" font-size="14">${short(hi * f)}</text>`).join('')
+    + data.map((x, i) => `<g data-i="${i}"><rect x="${55 + step * i}" y="20" width="${step}" height="240" fill="transparent"/>${bar(X(i) - w - 1, x.r, 'gr')}${bar(X(i) + 1, x.e, 'ge')}<text x="${X(i)}" y="282" text-anchor="middle" fill="#fff" font-size="${n > 6 ? 13 : 16}">${x.name}</text></g>`).join('')
+    + `<polyline points="${data.map((x, i) => X(i) + ',' + Y(x.p)).join(' ')}" fill="none" stroke="#ffe59a" stroke-width="3" pointer-events="none"/>`
+    + data.map((x, i) => `<circle cx="${X(i)}" cy="${Y(x.p)}" r="5" fill="#ffe59a" stroke="#02140e" stroke-width="2" pointer-events="none"/>`).join('');
+  const tip = x => $('tip').textContent = `${x.name}: আয় ${money(x.r)}, ব্যয় ${money(x.e)}, লাভ ${money(x.p)} (হলুদ রেখা = লাভ)`;
+  $('chart').querySelectorAll('g').forEach(g => g.onclick = g.onmouseenter = () => tip(data[g.dataset.i]));
+  tip(data[n - 1]);
+}
+
+function extras() {
+  const now = ym(month(0)), r = sum('Revenue', now), p = r - sum('Expense', now);
+  $('k0').textContent = r ? (p / r * 100).toFixed(1) + '%' : '—';
+  $('k1').textContent = money(sum('Saving'));
+  const best = [...Array(12)].map((_, i) => month(i)).map(m => ({ m, p: sum('Revenue', ym(m)) - sum('Expense', ym(m)) })).sort((a, b) => b.p - a.p)[0];
+  $('k2').textContent = best.p > 0 ? best.m.toLocaleString('en', { month: 'short', year: 'numeric' }) : '—';
+  $('tx').innerHTML = d.entries.map((e, i) => `<div class="row"><span>${esc(e.type)} <small>${esc(e.month)}</small></span><span>${money(e.amount)} <button class="mini" data-del="${i}" aria-label="মুছুন">✕</button></span></div>`).reverse().slice(0, 6).join('') || '<small>এখনো কোনো লেনদেন নেই। উপরের বাটন দিয়ে আয় বা ব্যয় যোগ করুন।</small>';
+  $('todos').innerHTML = (d.todos || []).map((t, i) => `<div class="row"><span>${esc(t)}</span><button class="mini" data-done="${i}">✔ শেষ</button></div>`).join('') || '<small>কোনো কাজ বাকি নেই।</small>';
+}
+
+const old = render;
+render = () => { old(); chart(); extras(); };
+
+document.querySelector('main').addEventListener('click', ev => {
+  const { del, done } = ev.target.dataset;
+  if (del !== undefined) show('এই লেনদেন মুছে ফেলবেন?', '<button class="btn">হ্যাঁ, মুছুন</button>', () => { d.entries.splice(+del, 1); box.close(); save('Entry deleted'); });
+  if (done !== undefined) { const [t] = d.todos.splice(+done, 1); save('Task done: ' + t); }
+});
+$('tf').onsubmit = ev => {
+  ev.preventDefault();
+  const t = $('ti').value.trim();
+  if (!t) return;
+  (d.todos ||= []).push(t); $('ti').value = ''; save('Task added: ' + t);
+};
+$('csv').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['Type,Amount,Month\n' + d.entries.map(e => [e.type, e.amount, e.month].join(',')).join('\n')], { type: 'text/csv' }));
+  a.download = 'transactions.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+render();
+loggedOut();
+})();
+</script>
+</body></html>
