@@ -2,15 +2,32 @@
 Run: python main.py   |  Render start command: python main.py
 Optional local model: install llama-cpp-python and set MODEL_PATH=/path/model.gguf
 """
-import ast, difflib, json, math, operator, os, re, secrets, sqlite3, threading, time, unicodedata
+import ast, difflib, json, math, mimetypes, operator, os, re, secrets, sqlite3, threading, time, unicodedata
 from collections import Counter, defaultdict, deque
 from contextlib import closing
 from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.getenv("DB_PATH", "explore.db")
 FRAME_PARENT = os.getenv("FRAME_PARENT", "")
 EXPLORE_HTML_FILES = ("exploreai.html", "explore-ai.html")
+HOME_HTML_FILES = ("index.html", "homepage.html", "exploreai.html", "explore-ai.html")
+STATIC_EXTS = {
+    ".html": "text/html",
+    ".css": "text/css",
+    ".js": "application/javascript",
+    ".json": "application/json",
+    ".svg": "image/svg+xml",
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".webp": "image/webp",
+    ".gif": "image/gif",
+    ".ico": "image/x-icon",
+    ".woff2": "font/woff2",
+    ".txt": "text/plain",
+}
 nfc = lambda t: unicodedata.normalize("NFC", t)
 has = lambda rx, t: re.search(nfc(rx), t)
 BN = str.maketrans("০১২৩৪৫৬৭৮৯", "0123456789")
@@ -309,7 +326,6 @@ def score_categories(words, previous):
     return [(n, s / total) for n, s in top]
 
 def full_category_mix(words, previous):
-    """Return normalized weights across ALL categories so every category contributes."""
     raw = {}
     for name, (_, keys, facts, _) in CATEGORIES.items():
         keyset, factset = nfc(keys).split(), set(tokens(" ".join(facts)))
@@ -451,8 +467,8 @@ def parse_knowledge(text):
             yield [q.strip() for q in p[0].split(";")], p[1], (p[2] if len(p) > 2 else "")
 
 ENTRIES = list(parse_knowledge(KNOWLEDGE))
-if os.path.exists("knowledge.txt"):
-    with open("knowledge.txt", encoding="utf-8-sig") as f:
+if os.path.exists(os.path.join(BASE_DIR, "knowledge.txt")):
+    with open(os.path.join(BASE_DIR, "knowledge.txt"), encoding="utf-8-sig") as f:
         ENTRIES += list(parse_knowledge(f.read()))
 
 def search_scored(question, entries, threshold=0.62):
@@ -523,7 +539,6 @@ def reason(question, verbs=None):
     return None
 
 def logical_guess_answer(question, info, verbs, profile):
-    """Always try a logical/heuristic answer even when exact knowledge is missing (may be approximate/wrong)."""
     q = nfc(question.strip())
     ql = q.lower()
     q_words = concepts(q)
@@ -595,7 +610,6 @@ def logical_guess_answer(question, info, verbs, profile):
     )
 
 def synthesize_all_categories(token, question, words, previous=None):
-    """Pull at least one relevant point from EVERY category, plus matching ENTRIES/taught."""
     q_set = set(concepts(question)) | set(words)
     mix = full_category_mix(words, previous)
     best_cat, best_weight = mix[0]
@@ -802,35 +816,77 @@ HITS = defaultdict(deque)
 class Handler(BaseHTTPRequestHandler):
     timeout = 20
 
-    def reply(self, code, body, kind="application/json"):
-        data = (body if isinstance(body, str) else json.dumps(body, ensure_ascii=False)).encode()
+    def reply_bytes(self, code, data, kind="application/octet-stream"):
         self.send_response(code)
-        self.send_header("Content-Type", kind + "; charset=utf-8")
+        self.send_header("Content-Type", kind + ("; charset=utf-8" if kind.startswith(("text/", "application/json", "application/javascript")) else ""))
         self.send_header("Content-Length", str(len(data)))
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Headers", "Content-Type")
-        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Methods", "GET, HEAD, POST, OPTIONS")
         self.send_header("Content-Security-Policy", f"frame-ancestors 'self' {FRAME_PARENT}")
         self.end_headers()
-        self.wfile.write(data)
+        if self.command != "HEAD":
+            self.wfile.write(data)
+
+    def reply(self, code, body, kind="application/json"):
+        data = (body if isinstance(body, str) else json.dumps(body, ensure_ascii=False)).encode()
+        self.reply_bytes(code, data, kind)
 
     def do_OPTIONS(self):
         self.reply(204, "")
 
+    def do_HEAD(self):
+        self.do_GET()
+
+    def resolve_file(self, rel_path):
+        clean = rel_path.lstrip("/")
+        if not clean:
+            for fname in HOME_HTML_FILES:
+                candidate = os.path.realpath(os.path.join(BASE_DIR, fname))
+                if candidate.startswith(BASE_DIR + os.sep) and os.path.isfile(candidate):
+                    return candidate
+            return None
+        candidate = os.path.realpath(os.path.join(BASE_DIR, clean))
+        root = os.path.realpath(BASE_DIR)
+        if not (candidate == root or candidate.startswith(root + os.sep)):
+            return None
+        if os.path.isfile(candidate):
+            return candidate
+        if os.path.isdir(candidate):
+            for idx in ("index.html", "homepage.html"):
+                p = os.path.join(candidate, idx)
+                if os.path.isfile(p):
+                    return p
+        return None
+
+    def serve_file(self, filepath):
+        ext = os.path.splitext(filepath)[1].lower()
+        kind = STATIC_EXTS.get(ext) or mimetypes.guess_type(filepath)[0] or "application/octet-stream"
+        with open(filepath, "rb") as f:
+            self.reply_bytes(200, f.read(), kind)
+
     def load_explore_page(self):
         for fname in EXPLORE_HTML_FILES:
-            if os.path.exists(fname):
-                with open(fname, "r", encoding="utf-8") as f:
+            p = self.resolve_file(fname)
+            if p:
+                with open(p, "r", encoding="utf-8") as f:
                     return f.read()
         return PAGE
 
     def do_GET(self):
         path = self.path.split("?")[0]
-        if path in ("/", "/exploreai.html", "/explore-ai.html", "/explore"):
+        if path in ("/explore", "/explore-ai"):
             self.reply(200, self.load_explore_page(), "text/html")
-        else:
-            self.reply(404, {"error": "not found"})
+            return
+        filepath = self.resolve_file(path)
+        if filepath and os.path.basename(filepath) != "main.py" and not filepath.endswith(".db"):
+            self.serve_file(filepath)
+            return
+        if path in ("/", "/exploreai.html", "/explore-ai.html"):
+            self.reply(200, self.load_explore_page(), "text/html")
+            return
+        self.reply(404, {"error": "not found"})
 
     def do_POST(self):
         try:
