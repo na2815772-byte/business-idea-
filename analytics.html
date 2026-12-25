@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Analytics | Business Idea</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=Hind+Siliguri:wght@400;600&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:14px/1.5 'Plus Jakarta Sans','Hind Siliguri',system-ui,sans-serif;background:#02130c;color:#f1fcf6}
+a{color:inherit;text-decoration:none}button,input,select{font:inherit;color:inherit;background:#062619;border:1px solid #13764b;border-radius:12px;padding:9px 14px}button{cursor:pointer}
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);gap:14px;padding:12px;max-width:1500px;margin:auto}
+aside,.card{background:linear-gradient(150deg,#08331f,#031a10);border:1px solid #12693f;border-radius:16px;padding:16px;min-width:0}
+aside{text-align:center;align-self:start;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+#pic{width:104px;height:104px;border-radius:50%;object-fit:cover;border:3px solid #16f08a}
+nav a,nav button{display:block;width:100%;text-align:left;padding:10px 14px;margin-top:6px;border:0;border-radius:12px;background:none;font-weight:600}
+nav a.on,.on{background:#10d977;color:#02180d}
+header{display:flex;gap:10px;align-items:center;margin-bottom:12px}header b{font-size:18px;white-space:nowrap}header input{flex:1;min-width:0}
+.g{color:#19f08c}h1{font-size:28px}h3{font-size:16px;margin-bottom:12px}
+.hero{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;background:linear-gradient(110deg,#052417 40%,#0b6b40)}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:12px 0}.tabs button{white-space:nowrap;flex:1}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}.a{grid-column:span 3}.b{grid-column:span 2}
+.line{padding:10px 0;border-bottom:1px solid #ffffff18}
+.heat{display:grid;grid-template-columns:36px repeat(var(--n),minmax(14px,1fr));gap:4px;overflow-x:auto;font-size:11px}.heat i{height:18px;border-radius:4px}
+.donut{width:140px;height:140px;border-radius:50%;margin:auto;display:grid;place-items:center}.donut b{width:96px;height:96px;border-radius:50%;background:#06291a;display:grid;place-items:center;font-size:24px}
+.bars{display:flex;gap:8px;height:150px;align-items:flex-end}.col{flex:1;height:100%;display:flex;flex-wrap:wrap;align-content:flex-end;gap:3px;justify-content:center;font-size:10px}
+.col div{height:120px;width:100%;display:flex;gap:3px;justify-content:center;align-items:flex-end}.col i{width:40%;max-width:22px;background:#16f08a;border-radius:4px 4px 0 0}.col i+i{background:#ffae1a}
+small{color:#9fcab4}
+.app{grid-template-columns:minmax(0,1fr)}
+aside{position:fixed;inset:0 auto 0 0;width:min(280px,85vw);max-height:none;z-index:5;border-radius:0 16px 16px 0;transform:translateX(-105%);visibility:hidden;transition:.3s}
+body.open aside{transform:none;visibility:visible}
+#shade{display:none;position:fixed;inset:0;background:#000a;z-index:4}body.open #shade{display:block}
+[data-p],[data-chart]{cursor:pointer}svg{width:100%;height:auto;display:block}svg text{fill:#9fcab4;font-size:9px}
+dialog{margin:auto;width:min(92vw,420px);max-height:90vh;background:#062619;color:#f1fcf6;border:1px solid #16f08a;border-radius:18px;padding:18px}dialog::backdrop{background:#000b}
+.loss{color:#ff6b6b}
+@media(max-width:1000px){.a,.b{grid-column:1/-1}}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}.stats b{display:block;font-size:22px}
+dialog{width:100%;max-width:760px;height:100%;max-height:100%;border:0;border-radius:0;overflow:auto}dialog h3{margin-top:18px}dialog li{margin:0 0 6px 18px}
+.sum{margin-top:10px;padding:10px;border-left:3px solid #16f08a;background:#ffffff0a;border-radius:8px}
+
+body{background:radial-gradient(900px 500px at 0 0,#0b5c2f66,transparent 70%),#010c06;background-attachment:fixed}
+.card{border:1px solid #2bff6a55;border-radius:20px;background:linear-gradient(160deg,#08261a,#020d07 75%);box-shadow:inset 0 1px 0 #ffffff1c,inset 0 0 34px #18ff6210,0 0 18px #18ff6222,0 18px 36px -18px #000}
+aside{background:linear-gradient(170deg,#0a2f1d,#020e07)}
+.hero{background:radial-gradient(420px 220px at 90% 0,#39ff6a44,transparent),linear-gradient(115deg,#05220f 35%,#0a6b34)}
+#pic{box-shadow:0 0 0 5px #16f08a22,0 10px 24px #0008}
+button,select,.card a.on{border:1px solid #2aa860;border-bottom-color:#063d20;border-radius:12px;background:linear-gradient(#155a35,#072a18);box-shadow:inset 0 1px 0 #ffffff38,0 4px 0 #01130a,0 8px 16px #0007;font-weight:600;transition:transform .12s,filter .2s}
+button:hover,.card a.on:hover{filter:brightness(1.18)}button:active,.card a.on:active{transform:translateY(3px);box-shadow:inset 0 2px 6px #0008}
+button.on,.tabs button.on,.seg button.on,.card a.on,nav a.on{background:linear-gradient(#9dffa8,#3df25e 48%,#12b83c);color:#012008;border-color:#b6ffc2;box-shadow:inset 0 1px 0 #fff9,0 0 18px #2bff6a77}
+.card a.on{display:inline-block}nav button{background:none;border:0;box-shadow:none}:focus-visible{outline:2px solid #7dd3fc;outline-offset:2px}
+.stats b{text-shadow:0 0 18px currentColor}
+.head{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}.head h3{margin:0;font-size:20px}
+.seg{display:flex;gap:4px;padding:4px;border:1px solid #2bff6a44;border-radius:15px}.seg button{padding:6px 10px;font-size:12px}
+.legend{display:flex;gap:18px;justify-content:center;margin-top:12px;font-size:12px}.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:currentColor;box-shadow:0 0 8px currentColor}
+.g1{color:#4dff76}.b1{color:#35c4ff}.tb{color:#35c4ff}
+.plot{margin-top:8px}.plot text{font-weight:600;fill:#d8efe2;font-size:8px}.gl{stroke:#ffffff1f;stroke-width:.6}
+.ln{fill:none;stroke-width:2.6;stroke-linecap:round;stroke-dasharray:1;animation:draw 1.4s ease-out backwards}
+.g{--c:#4dff76}.b{--c:#22c8ff}.y{--c:#ffd51f}.p{--c:#c98bff}.x{--c:#ff5c6c}
+.ln{stroke:var(--c);filter:drop-shadow(0 0 4px var(--c))}.dt{fill:var(--c);stroke:#eafff0;stroke-width:1.2;filter:drop-shadow(0 0 4px var(--c))}.dt.last{fill:#fff;stroke:var(--c);stroke-width:2.5}
+.tag rect{fill:#03150b;stroke:var(--c);stroke-width:.8;filter:drop-shadow(0 2px 3px #000)}.plot .tag text{fill:var(--c);font-size:7.5px}
+.pop rect{fill:#020f08ee;stroke:#2bff6a;filter:drop-shadow(0 0 5px #2bff6a88)}.pop text{font-size:7.5px}.plot .pop .tg{fill:#6dff8d}.plot .pop .tb{fill:#5ad0ff}
+rect[data-p]:hover{fill:#ffffff10}@keyframes draw{from{stroke-dashoffset:1}}
+.split{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));align-items:center}#donut{max-width:380px;width:100%;margin:auto}
+.track{fill:none;stroke:#ffffff12;stroke-width:32}.arc{fill:none;stroke-width:32;filter:drop-shadow(0 5px 5px #000a)}.t2,.a2{stroke-width:9}.a2{stroke-linecap:round}
+.base{fill:#2bff6a18;stroke:#4dff76;stroke-width:2;filter:drop-shadow(0 0 8px #4dff76)}
+svg .pct{fill:#fff;font-size:12px;font-weight:800}svg .big{fill:#fff;font-size:24px;font-weight:800}svg .coin{font-size:20px}svg .mid{fill:#fff;font-size:15px;font-weight:800}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:12px}
+.kpi{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px;margin-bottom:10px;border-radius:16px;border:1px solid var(--c);background:linear-gradient(135deg,#ffffff0d,#0004);box-shadow:inset 0 1px 0 #ffffff1f,0 8px 18px #0008}.kpis .kpi{margin:0}.kpi{grid-column:auto!important}
+.kpi>span{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:21px;background:radial-gradient(circle at 35% 25%,#fff8,transparent 40%),var(--c);box-shadow:0 0 14px var(--c),inset 0 -4px 8px #0007}
+.kpi>div{flex:1}.kpi b{display:block;font-size:21px;color:var(--c)}
+em{font-style:normal;text-align:right;font-weight:800}em i{display:block;font-style:normal;font-weight:400;font-size:10px;color:#a9c9b7}.up{color:#4dff76}.down{color:#ff6b6b}
+u{width:34px;height:34px;border-radius:50%;background:radial-gradient(#04170c 55%,transparent 57%),conic-gradient(#4dff76 calc(var(--p)*1%),#14532d 0)}
+.insight{display:flex;gap:12px;align-items:center;font-size:13px;padding:12px;border-radius:14px;border:1px solid #ffd51f;background:linear-gradient(120deg,#3a3000,#12140a);box-shadow:0 0 16px #ffd51f33}.insight b{display:block;color:#ffd51f}
+.rings{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.rings b,.rings small{display:block}
+.heat i{box-shadow:inset 0 1px 0 #fff4,0 2px 3px #0007}.heat .l0{background:#ffffff12}.heat .l1{background:#0563ee}.heat .l2{background:#06b6d4}.heat .l3{background:#22e55c}.heat .l4{background:#ffd51f;box-shadow:0 0 8px #ffd51faa}
+.sum{background:linear-gradient(90deg,#16f08a1f,#ffffff05)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* স্পষ্টতা: কম গ্লো, ছোট গোল গ্রাফ */
+body{background:#03100a}
+.card{border-color:#2bff6a2e;box-shadow:inset 0 1px 0 #ffffff12,0 10px 24px -14px #000}
+.hero{background:linear-gradient(115deg,#072416 40%,#0b5531)}
+button,select,.card a.on{box-shadow:inset 0 1px 0 #ffffff1f,0 2px 0 #01130a,0 4px 8px #0005}
+button.on,.tabs button.on,.seg button.on,.card a.on,nav a.on{background:linear-gradient(#4ee681,#22c55e);color:#011a0a;border-color:#6ee7a0;box-shadow:inset 0 1px 0 #ffffff55,0 2px 6px #0006}
+.stats b,.legend span::before{text-shadow:none;box-shadow:none}
+.ln,.dt,.tag rect,.pop rect,.base{filter:none}
+.ln{stroke-width:2.2}
+.kpi{box-shadow:0 4px 10px #0005;border-color:#ffffff24;border-left:3px solid var(--c)}
+.kpi>span{box-shadow:inset 0 -3px 6px #0005}
+.insight{box-shadow:none;border-color:#ffd51f88}
+.heat .l4{box-shadow:none}
+small,em i{color:#c4e3d2}
+.plot text{fill:#f1fcf6;font-size:8.5px}.plot .tag text{font-size:8px}
+#donut{max-width:210px}
+.arc{filter:none}
+.base{display:none}
+.rings svg{max-width:76px;margin:auto}
+svg .pct{font-size:11px}
+</style></head><body>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0"><defs><linearGradient id="a-g" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#39ff6a" stop-opacity=".55"/><stop offset="1" stop-color="#04b52f" stop-opacity=".03"/></linearGradient><linearGradient id="r-g" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#39ff6a"/><stop offset="1" stop-color="#04b52f"/></linearGradient><linearGradient id="a-b" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#22c8ff" stop-opacity=".55"/><stop offset="1" stop-color="#0563ee" stop-opacity=".03"/></linearGradient><linearGradient id="r-b" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#22c8ff"/><stop offset="1" stop-color="#0563ee"/></linearGradient><linearGradient id="a-y" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#ffe23d" stop-opacity=".55"/><stop offset="1" stop-color="#e08a00" stop-opacity=".03"/></linearGradient><linearGradient id="r-y" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#ffe23d"/><stop offset="1" stop-color="#e08a00"/></linearGradient><linearGradient id="a-p" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#d8a4ff" stop-opacity=".55"/><stop offset="1" stop-color="#7c3aed" stop-opacity=".03"/></linearGradient><linearGradient id="r-p" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#d8a4ff"/><stop offset="1" stop-color="#7c3aed"/></linearGradient><linearGradient id="a-x" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#ff8a8a" stop-opacity=".55"/><stop offset="1" stop-color="#d11a3a" stop-opacity=".03"/></linearGradient><linearGradient id="r-x" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#ff8a8a"/><stop offset="1" stop-color="#d11a3a"/></linearGradient></defs></svg>
+<div id="shade"></div><dialog id="box"><div id="detail"></div><br><button id="shut">← ফিরে যান</button></dialog>
+<div class="app">
+<aside><img id="pic" alt="Profile"><h3 id="name"></h3><small>👑 Business Member</small>
+<nav><a href="homepage.html">🏠 Home</a><a class="on" href="analytics.html">📊 Analytics</a><a href="tools.html">🔧 Tools</a><a href="financial.html">👛 Financial</a><a href="profile.html">👤 Profile</a><a href="business-ideas.html">💡 Business Ideas</a><button id="out">🚪 Logout</button></nav>
+<div class="card promo" style="margin-top:14px"><h3>🤖 Get Smart Insights!</h3><p>Use AI to grow faster.</p><br><a class="on" style="padding:8px 16px;border-radius:20px" href="tools.html">Explore AI</a></div></aside>
+<main>
+<header><button id="open" aria-label="Open menu">⋮</button><b>Business <span class="g">Idea</span></b><input id="search" type="search" placeholder="Search..." aria-label="Search"><button id="bell" aria-label="Notifications">🔔</button><a href="profile.html" aria-label="Settings">⚙️</a></header>
+<section class="card hero"><div><h1>📊 Advanced <span class="g">Analytics</span></h1><p>আপনার ব্যবসার তথ্য বিশ্লেষণ করুন, ভালো সিদ্ধান্ত নিন।</p></div>
+<select id="range" aria-label="Date range"><option value="3">Last 3 Months</option><option value="6" selected>Last 6 Months</option><option value="12">Last 12 Months</option></select></section>
+<div class="tabs"><button class="on" data-to="insights">💡 Business Insights</button><button data-to="profit">🥧 Profit Analysis</button><button data-to="growth">📈 Growth Report</button><button data-to="customers">👥 Customer Insights</button><button data-to="products">📦 Product Performance</button></div>
+<div class="stats" id="stats"></div>
+<div class="grid">
+<section class="card a" id="insights"><h3>✨ Key Insights</h3><div id="keys"></div></section>
+<section class="card a" data-chart="heat"><h3>🔥 Business Heatmap</h3><select id="kind" aria-label="Heatmap type"><option value="Revenue">Revenue</option><option value="Expense">Expenses</option></select><div class="heat" id="heat" style="margin-top:10px"></div><small id="hnote"></small></section>
+<section class="card" style="grid-column:1/-1" id="profit" data-chart="donut"><h3>📊 Profit <span class="g">Analysis</span></h3><div class="split"><div id="donut"></div><div id="totals"></div></div></section>
+<section class="card b" data-chart="compare"><h3>⚖️ Business Comparison</h3><small>মাঝে লাভের হার, 🟩 আয় 🟦 খরচ</small><div id="compare"></div></section>
+<section class="card b"><h3>🤖 Business Tips</h3><p id="tip"></p><br><a class="on" style="padding:8px 16px;border-radius:20px" href="business-ideas.html">Apply This Idea</a></section>
+<section class="card" id="growth" style="grid-column:1/-1" data-chart="months"><div class="head"><h3>📈 Revenue <span class="g">Trend</span></h3><div class="seg"><button data-r="6">6 Months</button><button data-r="12">1 Year</button><button id="all">All Time</button></div></div><div class="legend"><span class="g1">Revenue</span><span class="b1">Expenses</span></div><div id="months"></div><div class="kpis" id="gcards"></div></section>
+<section class="card a" data-chart="line"><h3>📉 আয় ও খরচের ধারা</h3><small>🟩 আয় 🟦 খরচ</small><div id="line"></div></section>
+<section class="card a" data-chart="pl"><h3>↕️ লাভ / ক্ষতি</h3><small>🟩 লাভ 🟥 ক্ষতি</small><div id="pl"></div></section>
+<section class="card a" data-chart="area"><h3>⛰️ মোট জমা লাভ</h3><div id="area"></div></section>
+<section class="card a" data-chart="save"><h3>🐷 সঞ্চয়ের ধারা</h3><div id="save"></div></section>
+<section class="card a" id="customers"><h3>👥 Customer Insights</h3><small>কাস্টমারের কোনো তথ্য এখনো সেভ করা হয়নি।</small></section>
+<section class="card a" id="products"><h3>📦 Product Performance</h3><small>পণ্যের বিক্রির কোনো তথ্য এখনো সেভ করা হয়নি।</small></section>
+</div></main></div>
+<script>
+const $ = id => document.getElementById(id);
+const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+const me = read('bi_profile');
+if (!me) location.replace('create-profile.html');
+const d = (me && read('bi_data_' + String(me.email).toLowerCase())) || {};
+const entries = d.entries || [];
+const money = n => (n < 0 ? '-$' : '$') + Math.abs(n).toLocaleString('en-US');
+const ym = i => { const n = new Date(), x = new Date(n.getFullYear(), n.getMonth() - i, 1); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0'); };
+const sum = (t, ms) => entries.filter(e => e.type === t && ms.includes(e.month)).reduce((a, e) => a + Number(e.amount || 0), 0);
+const span = (from, n) => Array.from({ length: n }, (_, i) => ym(from + i));
+function chart(id, ms, series, type, labels, keys) {
+  const n = ms.length, all = series.flatMap(s => s[0]), hi = Math.max(0, ...all), lo = Math.min(0, ...all);
+  const tip = id === 'months', top = tip ? 60 : 22, bot = 164, range = (hi - lo) * 1.08 || 1;
+  const step = 298 / n, X = i => 40 + step * i + step / 2, Y = v => bot - (v - lo) / range * (bot - top);
+  const short = v => Math.abs(v) >= 1000 ? +(v / 1000).toFixed(1) + 'k' : Math.round(v);
+  const every = Math.ceil(n / 6), show = i => (n - 1 - i) % every === 0;
+  let out = [0, 1, 2, 3, 4].map(k => { const v = lo + (hi - lo || 1) * k / 4; return `<line class="gl" x1="40" x2="338" y1="${Y(v)}" y2="${Y(v)}"/><text x="35" y="${Y(v) + 3}" text-anchor="end">$${short(v)}</text>`; }).join('');
+  out += ms.map((m, i) => `<line class="gl" x1="${X(i)}" x2="${X(i)}" y1="${top}" y2="${bot}"/>`).join('');
+  let tags = '';
+  series.forEach(([vals, c], j) => {
+    const path = vals.map((v, i) => i ? `C${X(i) - step / 2} ${Y(vals[i - 1])} ${X(i) - step / 2} ${Y(v)} ${X(i)} ${Y(v)}` : `M${X(0)} ${Y(v)}`).join('');
+    out += `<path d="${path}L${X(n - 1)} ${Y(0)}L${X(0)} ${Y(0)}Z" fill="url(#a-${c})"/><path class="ln ${c}" d="${path}" pathLength="1"/>`;
+    vals.forEach((v, i) => {
+      const dot = id === 'pl' && v < 0 ? 'x' : c, last = i === n - 1;
+      out += `<circle class="dt ${dot}${last ? ' last' : ''}" cx="${X(i)}" cy="${Y(v)}" r="${last ? 4.5 : 3.2}"/>`;
+      if (!show(i)) return;
+      const t = n > 6 || series.length > 1 && step < 45 ? '$' + short(v) : money(v), w = t.length * 4.3 + 7;
+      const y = j ? Y(v) + 6 : Y(v) - 18;
+      tags += `<g class="tag ${dot}"><rect x="${X(i) - w / 2}" y="${y}" width="${w}" height="12" rx="4"/><text x="${X(i)}" y="${y + 8.5}" text-anchor="middle">${t}</text></g>`;
+    });
+  });
+  out += tags;
+  if (tip) out += `<g class="pop"><rect x="222" y="3" width="114" height="36" rx="7"/><text x="230" y="14">${ms[n - 1]}</text><text x="230" y="24" class="tg">● Revenue: ${money(series[0][0][n - 1])}</text><text x="230" y="34" class="tb">● Expenses: ${money(series[1][0][n - 1])}</text></g>`;
+  const mon = m => new Date(m + '-01T00:00').toLocaleString('en-US', { month: 'short' });
+  out += ms.map((m, i) => (show(i) ? `<text x="${X(i)}" y="184" text-anchor="middle">${labels ? labels[i] : mon(m)}</text>` : '') + `<rect x="${40 + step * i}" y="0" width="${step}" height="190" fill="transparent" tabindex="0" data-p="${keys ? keys[i] : (n - 1 - i) + ',1'}"/>`).join('');
+  $(id).innerHTML = `<svg class="plot" viewBox="0 0 340 190">${out}</svg>`;
+}
+const change = (now, old, bad) => old > 0 ? `<em class="${(now >= old) !== !!bad ? 'up' : 'down'}">${now >= old ? '↑' : '↓'} ${Math.abs(Math.round((now - old) / old * 100))}%<i>vs last period</i></em>` : '<em><i>আগের তথ্য নেই</i></em>';
+const kpi = (c, icon, label, value, extra) => `<div class="kpi ${c}"><span>${icon}</span><div>${label}<b>${value}</b></div>${extra}</div>`;
+function donut(r, x) {
+  const p = r - x, profit = r ? Math.max(0, Math.round(p / r * 100)) : 0, cost = r ? 100 - profit : x ? 100 : 0;
+  let from = 0;
+  const arcs = [[profit, 'g'], [cost, p < 0 ? 'x' : 'b']].map(([v, c]) => {
+    if (!v) return '';
+    const a = (from + v / 2) / 100 * 2 * Math.PI, s = `<circle class="arc" cx="100" cy="92" r="62" pathLength="100" stroke="url(#r-${c})" stroke-dasharray="${v} ${100 - v}" stroke-dashoffset="${-from}" transform="rotate(-90 100 92)"/>`;
+    from += v;
+    return s + (v > 7 ? `<text class="pct" x="${100 + 62 * Math.sin(a)}" y="${96 - 62 * Math.cos(a)}" text-anchor="middle">${v}%</text>` : '');
+  });
+  $('donut').innerHTML = `<svg viewBox="0 0 200 184"><ellipse class="base" cx="100" cy="180" rx="78" ry="9"/><circle cx="100" cy="92" r="62" class="track"/>${arcs.join('')}<text x="100" y="82" text-anchor="middle" class="coin">💰</text><text x="100" y="106" text-anchor="middle" class="big">${r ? Math.round(p / r * 100) : 0}%</text><text x="100" y="118" text-anchor="middle">Profit Ratio</text></svg><div class="legend"><span class="g1">Profit (${profit}%)</span><span class="b1">Expenses (${cost}%)</span></div>`;
+}
+function rings(per) {
+  $('compare').innerHTML = '<div class="rings">' + per.map(([f, l], i) => {
+    const r = sum('Revenue', span(f, l)), x = sum('Expense', span(f, l)), share = r ? Math.round((r - x) / r * 100) : 0;
+    return `<div data-p="${f},${l}" tabindex="0"><svg viewBox="0 0 80 80"><circle class="track t2" cx="40" cy="40" r="31"/><circle class="arc a2" cx="40" cy="40" r="31" pathLength="100" stroke="url(#r-g)" stroke-dasharray="${Math.max(0, share)} 100" transform="rotate(-90 40 40)"/><text x="40" y="44" text-anchor="middle" class="mid">${share}%</text></svg><small>${['This month', 'Last month', '3 months'][i]}</small><b class="g">${money(r)}</b><b class="tb">${money(x)}</b></div>`;
+  }).join('') + '</div>';
+}
+function trends(ms) {
+  const m = ms.slice().reverse(), get = t => m.map(k => sum(t, [k]));
+  const r = get('Revenue'), x = get('Expense'), p = r.map((v, i) => v - x[i]);
+  let total = 0;
+  chart('months', m, [[r, 'g'], [x, 'b']]);
+  chart('line', m, [[r, 'g'], [x, 'b']]);
+  chart('pl', m, [[p, 'g']]);
+  chart('area', m, [[p.map(v => total += v), 'y']]);
+  chart('save', m, [[get('Saving'), 'p']]);
+}
+const NAMES = { heat: 'দিনভিত্তিক হিটম্যাপ', compare: 'ব্যবসার তুলনা', months: 'মাসিক আয় ও খরচ', line: 'আয় ও খরচের ধারা', pl: 'লাভ / ক্ষতি', area: 'মোট জমা লাভ', save: 'সঞ্চয়ের ধারা', donut: 'লাভের অনুপাত' };
+const TIPS = {
+  heat: ['বেশি বিক্রির দিনে পণ্য ও লোকবল প্রস্তুত রাখুন।', 'কম বিক্রির দিনে বিশেষ অফার দিন।'],
+  compare: ['যে সময়ে আয় বেশি ছিল, তখন কী করেছিলেন তা লিখে আবার করুন।', 'আয়ের চেয়ে খরচ দ্রুত বাড়ছে কি না দেখুন।'],
+  months: ['দুর্বল মাসের আগে থেকেই অফার ও প্রচারের পরিকল্পনা করুন।', 'প্রতি মাসের আয়ের লক্ষ্য ঠিক করুন।'],
+  line: ['আয় ও খরচের রেখার ফাঁক বাড়ানোই লক্ষ্য।', 'নিয়মিত ক্রেতাদের আবার কেনার সুযোগ দিন।'],
+  pl: ['ক্ষতির মাসের সবচেয়ে বড় খরচগুলো যাচাই করুন।', 'কম লাভের পণ্যের দাম আবার হিসাব করুন।'],
+  area: ['প্রতি মাসে লাভ ধরে রাখলে রেখাটি উপরে উঠবে।', 'জরুরি খরচের জন্য লাভের একটি অংশ আলাদা রাখুন।'],
+  save: ['আয় হাতে পেলেই আগে নির্দিষ্ট অংশ সঞ্চয় করুন।', 'অপ্রয়োজনীয় নিয়মিত খরচ বন্ধ করুন।'],
+  donut: ['সরবরাহকারীর দাম তুলনা করে খরচ কমান।', 'বেশি লাভের পণ্য বা সেবায় জোর দিন।']
+};
+function why(key, from, len) {
+  const ms = span(from, len).reverse(), get = (t, list) => list.map(m => sum(t, [m]));
+  const r = get('Revenue', ms), x = get('Expense', ms), pr = r.map((v, i) => v - x[i]);
+  const add = a => a.reduce((t, v) => t + v, 0), R = add(r), X = add(x);
+  if (!R && !X && key !== 'compare' && key !== 'save') return 'এই সময়ের আয়-খরচের তথ্য নেই, তাই কারণ বলা যাচ্ছে না।';
+  const half = Math.ceil(ms.length / 2), avg = a => add(a) / (a.length || 1);
+  const trend = a => Math.round(avg(a.slice(half)) - avg(a.slice(0, half)));
+  if (key === 'compare') {
+    const now = sum('Revenue', [ym(0)]), prev = sum('Revenue', [ym(1)]), e = sum('Expense', [ym(0)]) - sum('Expense', [ym(1)]);
+    if (!prev) return 'গত মাসের আয়ের তথ্য নেই, তাই তুলনা করা যাচ্ছে না।';
+    return now < prev ? `এই মাসে আয় গত মাসের চেয়ে ${money(prev - now)} কম। মাস শেষ না হলে হিসাব বদলাতে পারে।` : e > now - prev ? 'আয়ের চেয়ে খরচ বেশি বেড়েছে, তাই লাভ কমছে।' : 'আয় গত মাসের সমান বা বেশি এবং খরচ নিয়ন্ত্রণে আছে।';
+  }
+  if (key === 'months') { const hi = r.indexOf(Math.max(...r)), lo = r.indexOf(Math.min(...r)); return `সবচেয়ে বেশি আয় ${ms[hi]} মাসে (${money(r[hi])}), সবচেয়ে কম ${ms[lo]} মাসে (${money(r[lo])})।`; }
+  if (key === 'line') return ms.length < 2 ? (R > X ? 'আয় খরচের চেয়ে বেশি।' : 'খরচ আয়ের সমান বা বেশি।') : trend(x) > trend(r) ? 'আয়ের তুলনায় খরচ দ্রুত বাড়ছে, তাই দুই রেখার ফাঁক খারাপের দিকে যাচ্ছে।' : trend(r) < 0 ? 'সাম্প্রতিক মাসগুলোতে গড় আয় কমেছে।' : 'খরচের তুলনায় আয়ের অবস্থা ঠিক আছে বা ভালো হচ্ছে।';
+  if (key === 'pl') { const bad = pr.filter(v => v < 0).length; return bad ? `${bad}টি মাসে ক্ষতি হয়েছে। সবচেয়ে খারাপ ${ms[pr.indexOf(Math.min(...pr))]}।` : 'কোনো মাসে ক্ষতি হয়নি।'; }
+  if (key === 'area') { const flat = pr.filter(v => v <= 0).length; return flat ? `${flat}টি মাসে কোনো লাভ জমা হয়নি, তাই রেখা সেখানে ওঠেনি।` : 'প্রতি মাসেই লাভ জমা হয়েছে।'; }
+  if (key === 'save') { const sv = get('Saving', ms), none = sv.filter(v => !v).length; return none ? `${none}টি মাসে কোনো সঞ্চয় সেভ করা হয়নি।` : `প্রতি মাসেই সঞ্চয় হয়েছে, মোট ${money(add(sv))}।`; }
+  if (key === 'donut') return !R ? 'আয় নেই, শুধু খরচ আছে।' : `প্রতি ১০০ টাকার আয়ে খরচ প্রায় ${Math.round(X / R * 100)} টাকা।`;
+  const days = Array(7).fill(0);
+  entries.forEach(e => { const raw = e.date || e.at; if (raw && e.type === $('kind').value && ms.includes(e.month)) days[new Date(raw).getDay()] += Number(e.amount || 0); });
+  const names = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'];
+  return days.some(Boolean) ? `${names[days.indexOf(Math.max(...days))]} সবচেয়ে বেশি, ${names[days.indexOf(Math.min(...days))]} সবচেয়ে কম।` : 'লেনদেনে তারিখ নেই, তাই কোন দিন দুর্বল তা বলা যাচ্ছে না।';
+}
+function summaries() {
+  Object.keys(TIPS).forEach(key => {
+    const card = document.querySelector(`[data-chart="${key}"]`);
+    let box = card.querySelector('.sum');
+    if (!box) { box = document.createElement('div'); box.className = 'sum'; card.append(box); }
+    box.innerHTML = `<b>সামারি:</b> ${why(key, 0, Number($('range').value))}<br><b>করণীয়:</b> ${TIPS[key][0]}`;
+  });
+}
+function detail(key, from, len) {
+  const ms = span(from, len), r = sum('Revenue', ms), x = sum('Expense', ms), p = r - x;
+  const before = span(from + len, len), dr = r - sum('Revenue', before), dx = x - sum('Expense', before), known = entries.some(e => before.includes(e.month));
+  const word = v => v > 0 ? money(v) + ' বেড়েছে' : v < 0 ? money(-v) + ' কমেছে' : 'একই আছে';
+  const losses = ms.filter(m => sum('Expense', [m]) > sum('Revenue', [m]));
+  const empty = ms.filter(m => !entries.some(e => e.month === m));
+  const happened = [`আয় ${money(r)}, খরচ ${money(x)}`, p < 0 ? `ক্ষতি ${money(-p)}` : `লাভ ${money(p)}`];
+  if (key === 'save') happened.push(`সঞ্চয় ${money(sum('Saving', ms))}`);
+  if (known) happened.push(`আগের সময়ের চেয়ে আয় ${word(dr)}, খরচ ${word(dx)}`);
+  const missed = [];
+  if (losses.length) missed.push('খরচ আয়ের চেয়ে বেশি ছিল: ' + losses.join(', '));
+  if (known && dr < 0) missed.push('আয় বাড়েনি, কমেছে।');
+  if (empty.length) missed.push('কোনো হিসাব নেই: ' + empty.join(', '));
+  if (!known) missed.push('তুলনার জন্য আগের সময়ের তথ্য নেই।');
+  const todo = !r && !x ? ['আগে Financial পেজে আয় ও খরচ যোগ করুন।'] : TIPS[key];
+  const list = a => `<ul>${a.map(t => `<li>${t}</li>`).join('')}</ul>`;
+  const copy = document.querySelector(`[data-chart="${key}"]`).cloneNode(true);
+  copy.querySelectorAll('h3, select, .sum, .head').forEach(el => el.remove());
+  copy.querySelectorAll('[id], [data-p], [tabindex]').forEach(el => ['id', 'data-p', 'tabindex'].forEach(a => el.removeAttribute(a)));
+  $('detail').innerHTML = `<h2>${NAMES[key]}</h2><small>${len === 1 ? ms[0] : ms[len - 1] + ' থেকে ' + ms[0]}</small><div class="card">${copy.innerHTML}</div><h3>সামারি: উন্নতি কেন হচ্ছে বা হচ্ছে না</h3><p class="sum">${why(key, from, len)}</p><h3>কী হলো</h3>${list(happened)}<h3>কী হলো না</h3>${list(missed.length ? missed : ['বড় কোনো সমস্যা ধরা পড়েনি।'])}<h3>উন্নতির জন্য কী করবেন</h3>${list(todo)}`;
+  $('box').showModal();
+  $('box').scrollTop = 0;
+}
+function heat() {
+  const n = 12, day = 864e5, now = new Date();
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const start = today - ((new Date(today).getUTCDay() + 6) % 7) * day - (n - 1) * 7 * day;
+  const cells = Array(n * 7).fill(0);
+  entries.forEach(e => {
+    const raw = e.date || e.at;
+    if (!raw || e.type !== $('kind').value) return;
+    const t = new Date(raw), i = Math.floor((Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) - start) / day);
+    if (i >= 0 && i < cells.length) cells[i] += Number(e.amount || 0);
+  });
+  const max = Math.max(1, ...cells);
+  $('heat').style.setProperty('--n', n);
+  $('heat').innerHTML = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((name, r) => `<span>${name}</span>` + Array.from({ length: n }, (_, w) => { const v = cells[w * 7 + r]; return `<i title="${money(v)}" class="l${v ? Math.min(4, Math.ceil(v / max * 4)) : 0}"></i>`; }).join('')).join('');
+  $('hnote').textContent = cells.some(Boolean) ? 'গত ১২ সপ্তাহের হিসাব' : 'তারিখসহ কোনো লেনদেন নেই, তাই হিটম্যাপ খালি।';
+}
+function draw() {
+  const n = Number($('range').value), ms = span(0, n);
+  const r = sum('Revenue', ms), x = sum('Expense', ms), p = r - x, pc = r ? Math.round(p / r * 100) : 0;
+  const now = sum('Revenue', [ym(0)]), prev = sum('Revenue', [ym(1)]);
+  const grow = prev ? Math.round((now - prev) / prev * 100) : null;
+  $('keys').innerHTML = [
+    grow === null ? 'তুলনা করার জন্য গত মাসের আয়ের তথ্য নেই।' : `এই মাসে আয় গত মাসের চেয়ে <b class="g">${Math.abs(grow)}% ${grow < 0 ? 'কমেছে' : 'বেড়েছে'}</b>।`,
+    `নির্বাচিত সময়ে নিট লাভ: <b class="g">${money(p)}</b>`,
+    `মাসে গড় খরচ: <b>${money(Math.round(x / n))}</b>`
+  ].map(t => `<div class="line">${t}</div>`).join('');
+  const before = span(n, n), pr = sum('Revenue', before), px = sum('Expense', before);
+  const cards = kpi('g', '📈', 'Total Revenue', money(r), change(r, pr)) + kpi('b', '👛', 'Total Expenses', money(x), change(x, px, true)) + kpi('y', '🏆', 'Total Profit', money(p), change(p, pr - px));
+  donut(r, x);
+  $('totals').innerHTML = cards + `<div class="insight">💡<div><b>Key Insight</b>${!r && !x ? 'আয়-খরচ যোগ করলে এখানে বিশ্লেষণ দেখাবে।' : p < 0 ? 'এই সময়ে ক্ষতি হয়েছে। খরচ যাচাই করুন।' : `আপনার ব্যবসার লাভের হার ${pc}%।`}</div></div>`;
+  $('gcards').innerHTML = cards + kpi('g', `<u style="--p:${Math.max(0, pc)}"></u>`, 'Profit Ratio', pc + '%', '');
+  rings([[0, 1], [1, 1], [0, 3]]);
+  document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.r === $('range').value));
+  $('stats').innerHTML = [['Total Revenue', r, '#2fe09a'], ['Expenses', x, '#ffd23f'], ['Net Profit', p, p < 0 ? '#ff6b6b' : '#2fe09a'], ['Savings', sum('Saving', ms), '#c79bff']].map(([l, v, c]) => `<div class="card">${l}<b style="color:${c}">${money(v)}</b></div>`).join('');
+  $('tip').textContent = !r && !x ? 'Financial পেজে আয় ও খরচ যোগ করুন, তাহলে পরামর্শ দেখাবে।' : p < 0 ? 'খরচ আয়ের চেয়ে বেশি। বড় খরচগুলো আগে যাচাই করুন।' : pc < 20 ? 'লাভের হার কম। দাম ও খরচ আবার হিসাব করুন।' : 'লাভ ভালো আছে। লাভের একটি অংশ ব্যবসা বাড়াতে ব্যবহার করতে পারেন।';
+  trends(ms);
+  heat();
+}
+if (me) { $('name').textContent = me.name; }
+$('pic').src = (me && me.photo) || 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#0f4a33"/><circle cx="50" cy="38" r="18" fill="#ffe59a"/><path d="M16 96c4-44 64-44 68 0" fill="#ffe59a"/></svg>');
+const openChart = e => {
+  const card = e.target.closest('[data-chart]');
+  if (!card || e.target.closest('select, .seg')) return;
+  const hit = e.target.closest('[data-p]');
+  const [from, len] = hit ? hit.dataset.p.split(',').map(Number) : [0, Number($('range').value)];
+  detail(card.dataset.chart, from, len);
+};
+document.querySelector('.grid').addEventListener('click', openChart);
+document.querySelector('.grid').addEventListener('keydown', e => { if (e.key === 'Enter') openChart(e); });
+$('open').onclick = () => document.body.classList.add('open');
+$('shade').onclick = () => document.body.classList.remove('open');
+$('shut').onclick = () => $('box').close();
+$('range').onchange = () => { draw(); summaries(); };
+$('kind').onchange = () => { heat(); summaries(); };
+document.querySelectorAll('[data-to]').forEach(b => b.onclick = () => {
+  document.querySelector('.tabs .on').classList.remove('on'); b.classList.add('on');
+  $(b.dataset.to).scrollIntoView({ behavior: 'smooth' });
+});
+$('search').oninput = () => {
+  const q = $('search').value.trim().toLowerCase();
+  document.querySelectorAll('.grid > .card').forEach(c => c.style.display = c.textContent.toLowerCase().includes(q) ? '' : 'none');
+};
+$('bell').onclick = () => $('insights').scrollIntoView({ behavior: 'smooth' });
+$('out').onclick = () => { localStorage.removeItem('bi_profile'); localStorage.removeItem('bi_out'); location.replace('index.html'); };
+addEventListener('pageshow', e => { if (e.persisted && !read('bi_profile')) location.replace('index.html'); });
+const first = entries.map(e => e.month).filter(Boolean).sort()[0];
+const allN = Math.max(13, first ? (new Date().getFullYear() - +first.slice(0, 4)) * 12 + new Date().getMonth() + 2 - +first.slice(5) : 0);
+$('range').add(new Option('All Time', allN));
+$('all').dataset.r = String(allN);
+document.querySelectorAll('.seg button').forEach(b => b.onclick = () => { $('range').value = b.dataset.r; $('range').onchange(); });
+draw();
+summaries();
+</script></body></html>
