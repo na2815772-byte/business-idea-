@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tools | Business Idea</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=Hind+Siliguri:wght@400;600&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:14px/1.5 'Plus Jakarta Sans','Hind Siliguri',system-ui,sans-serif;background:#03100a;color:#f1fcf6}
+a{color:inherit;text-decoration:none}button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid #7dd3fc;outline-offset:2px}
+header{position:sticky;top:0;z-index:6;display:flex;gap:10px;align-items:center;height:64px;padding:0 14px;background:#041a0f;border-bottom:1px solid #2bff6a2e}
+.logo{white-space:nowrap;font-weight:800;font-size:17px;line-height:1.2}.logo small{display:block;font-size:10px;font-weight:600}.g{color:#4dff76}
+#search{flex:1;min-width:0;max-width:760px;margin:auto;padding:10px 16px;border-radius:30px;border:1px solid #2bff6a44;background:#06271a;box-shadow:inset 0 2px 6px #0007}
+.icon{width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:12px;border:1px solid #2bff6a33;background:linear-gradient(#124a2d,#072618);cursor:pointer;box-shadow:inset 0 1px 0 #ffffff1f,0 3px 8px #0006}
+#open{display:none;font-size:22px}
+#note{position:fixed;right:14px;top:68px;z-index:7;padding:12px 16px;border-radius:12px;background:#0a2c1c;border:1px solid #2bff6a55;box-shadow:0 10px 24px #000a}
+.app{display:grid;grid-template-columns:236px minmax(0,1fr);gap:14px;padding:12px;max-width:1500px;margin:auto}
+aside{align-self:start;position:sticky;top:76px;max-height:calc(100vh - 88px);overflow:auto;display:grid;gap:12px;text-align:center}
+.box,.tool,.hero{border-radius:18px;border:1px solid #2bff6a2e;background:linear-gradient(160deg,#0a2e1e,#04150d 75%);box-shadow:inset 0 1px 0 #ffffff14,0 12px 26px -16px #000;padding:16px;min-width:0}
+#pic{width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid #22e566;box-shadow:0 0 0 4px #22e56622}
+.badge{display:inline-block;padding:2px 10px;border-radius:9px;border:1px solid #22e56688;color:#6dff8d;font-size:12px}
+nav{margin-top:12px;border-top:1px solid #ffffff18;padding-top:6px;text-align:left}
+nav a{display:flex;gap:12px;padding:9px 12px;margin-top:3px;border-radius:12px;font-weight:600}nav a:hover{background:#ffffff0d}
+.btn,nav a.on{border:1px solid #6ee7a0;background:linear-gradient(#4ee681,#22c55e);color:#011a0a;font-weight:800;box-shadow:inset 0 1px 0 #ffffff66,0 3px 0 #0b5c2c,0 6px 12px #0006}
+.btn{display:inline-block;padding:9px 16px;border-radius:11px;cursor:pointer;transition:transform .12s,filter .2s}.btn:hover{filter:brightness(1.08)}.btn:active{transform:translateY(3px);box-shadow:none}
+#out{width:100%;padding:12px;border-radius:14px;border:1px solid #ff6b6b55;background:linear-gradient(#2a1612,#160b08);color:#ff8585;font-weight:800;cursor:pointer}
+main{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}
+.hero,.wide{grid-column:1/-1}
+.hero{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:22px;background:linear-gradient(110deg,#072416 45%,#0b5a35)}
+.hero h1{font-size:38px;line-height:1.2}.hero q{font-size:18px;font-weight:600;max-width:300px}
+.tool{--c:#22e566;border-color:color-mix(in srgb,var(--c) 55%,transparent);background:linear-gradient(150deg,color-mix(in srgb,var(--c) 22%,#04150d),#04150d 70%);display:flex;flex-direction:column;gap:12px}
+.blue{--c:#5b7cff}.gold{--c:#ffb81f}.teal{--c:#1fd6c0}
+.top{display:flex;gap:14px;align-items:center}.top>span{font-size:46px;filter:drop-shadow(0 6px 6px #000a)}.top div{flex:1}.top h2{font-size:19px;line-height:1.3}.top p{color:#d3eadd;font-size:13px}
+.go{width:34px;height:34px;flex:none;border-radius:50%;border:1px solid #6ee7a0;background:#0d4a2a;cursor:pointer;align-self:flex-start}
+form{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:auto}
+label{flex:1;min-width:120px;font-size:12px;color:#d3eadd}
+label input,label select{display:block;width:100%;margin-top:4px;padding:9px 12px;border-radius:10px;border:1px solid #cfe5d8;background:#f4faf6;color:#06150d;box-shadow:inset 0 2px 5px #0002}
+.gold .btn{background:linear-gradient(#ffd34d,#f5a900);border-color:#ffe08a;box-shadow:inset 0 1px 0 #fff8,0 3px 0 #8a5c00}
+output{display:block;min-height:46px;padding:11px 14px;border-radius:11px;background:#0006;border:1px solid #ffffff1c;font-weight:600}
+output b{font-size:20px;color:#6dff8d}.bad,.bad b{color:#ff8585}
+#chart svg{width:100%;max-width:360px;display:block;margin:auto}#chart text{fill:#f1fcf6;font-size:11px;font-weight:600}
+.wide{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}.wide h3{margin-bottom:8px;color:#6dff8d}.wide ol,.wide ul{padding-left:20px}
+#shade{display:none;position:fixed;inset:64px 0 0;background:#000a;z-index:4}
+[hidden]{display:none!important}
+@media(max-width:1000px){
+#open{display:grid}.app{grid-template-columns:minmax(0,1fr)}
+aside{position:fixed;top:64px;bottom:0;left:0;z-index:5;width:min(280px,85vw);max-height:none;padding:12px;align-content:start;background:#03140c;transform:translateX(-105%);visibility:hidden;transition:.3s}
+body.open aside{transform:none;visibility:visible}body.open #shade{display:block}}
+@media(max-width:720px){main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.logo small{display:none}.logo{font-size:14px}header{gap:7px;padding:0 8px}.hero h1{font-size:30px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header>
+<button class="icon" id="open" aria-label="Menu" aria-expanded="false">⋮</button>
+<div class="logo">📈 Business <span class="g">Idea</span><small>Plan • Analyze • Grow</small></div>
+<input id="search" type="search" placeholder="Search Anything..." aria-label="Search">
+<button class="icon" id="bell" aria-label="Notifications">🔔</button><a class="icon" href="profile.html" aria-label="Settings">⚙️</a>
+</header>
+<div id="note" hidden>নতুন কোনো নোটিফিকেশন নেই।</div>
+<div id="shade"></div>
+<div class="app">
+<aside>
+<div class="box"><img id="pic" alt="Profile"><h3 id="name"></h3><span class="badge">👑 Business Member</span>
+<nav><a href="homepage.html">🏠 Home</a><a href="analytics.html">📊 Analytics</a><a class="on" href="tools.html" aria-current="page">🛠️ Tools</a><a href="financial.html">💰 Financial</a><a href="profile.html">👤 Profile</a><a href="business-ideas.html">💡 Business Ideas</a></nav></div>
+<div class="box"><h3>🤖 AI Promotion</h3><p>Get Smart Tools!</p><a class="btn" href="exploreai.html">Explore AI →</a></div>
+<button id="out">🚪 Logout</button>
+</aside>
+<main>
+<section class="hero"><div><h1>🛠️ To<span class="g">ols</span></h1><p>ব্যবসার হিসাব ও সঠিক সিদ্ধান্তের জন্য প্রয়োজনীয় টুলস</p></div><q>Calculate, Plan and <b class="g">Grow</b> Your Business <b class="g">Smartly!</b></q></section>
+
+<section class="tool"><div class="top"><span>💵</span><div><h2>Dollar Converter</h2><p>নিজের রেট দিয়ে USD ও BDT হিসাব করুন।</p></div><button class="go" aria-label="Use Dollar Converter">→</button></div>
+<form id="fx" novalidate>
+<label>Amount<input id="amt" type="number" min="0" step="any" value="1" inputmode="decimal"></label>
+<label>From<select id="cur"><option value="USD">USD → BDT</option><option value="BDT">BDT → USD</option></select></label>
+<label>1 USD = ? BDT<input id="rate" type="number" min="0" step="any" value="121.50" inputmode="decimal"></label>
+<button type="button" class="btn" id="swap" aria-label="Swap currencies">⇄ Swap</button><button class="btn">🧮 Convert</button></form>
+<output id="fxOut"></output></section>
+
+<section class="tool blue"><div class="top"><span>⚖️</span><div><h2>Break-Even Calculator</h2><p>খরচ তুলতে কত ইউনিট বিক্রি করতে হবে জানুন।</p></div><button class="go" aria-label="Use Break-Even Calculator">→</button></div>
+<form id="be" novalidate>
+<label>Total Cost<input id="cost" type="number" min="0" step="any" placeholder="যেমন 5000"></label>
+<label>Selling Price (প্রতি ইউনিট)<input id="price" type="number" min="0" step="any" placeholder="যেমন 50"></label>
+<label>প্রতি ইউনিটের খরচ (ঐচ্ছিক)<input id="unit" type="number" min="0" step="any" placeholder="0"></label>
+<button class="btn">📈 Calculate</button></form>
+<output id="beOut">তথ্য দিয়ে Calculate চাপুন।</output></section>
+
+<section class="tool gold"><div class="top"><span>🗓️</span><div><h2>Payback Period Calculator</h2><p>বিনিয়োগের টাকা ফেরত আসতে কত সময় লাগবে।</p></div><button class="go" aria-label="Use Payback Calculator">→</button></div>
+<form id="pb" novalidate>
+<label>Investment Amount<input id="inv" type="number" min="0" step="any"></label>
+<label>Annual Profit / Cash Flow<input id="annual" type="number" step="any"></label>
+<button class="btn">🕒 Calculate</button></form>
+<output id="pbOut">তথ্য দিয়ে Calculate চাপুন।</output></section>
+
+<section class="tool teal"><div class="top"><span>📊</span><div><h2>Cost vs Revenue Analysis</h2><p>আয় ও খরচ তুলনা করে লাভ বা ক্ষতি দেখুন।</p></div><button class="go" aria-label="Use Cost vs Revenue Analysis">→</button></div>
+<form id="cr" novalidate>
+<label>Total Revenue<input id="rev" type="number" min="0" step="any"></label>
+<label>Total Cost<input id="tcost" type="number" min="0" step="any"></label>
+<button class="btn">📊 Analyze</button></form>
+<output id="crOut">তথ্য দিয়ে Analyze চাপুন।</output><div id="chart"></div></section>
+
+<div class="wide">
+<section class="box"><h3>💡 How It Works?</h3><ol><li>উপরের যেকোনো একটি টুল বেছে নিন।</li><li>প্রয়োজনীয় তথ্য লিখুন।</li><li>সাথে সাথে ফলাফল দেখুন।</li></ol></section>
+<section class="box"><h3>⭐ Key Benefits</h3><ul><li>বুঝেশুনে ব্যবসার সিদ্ধান্ত নিন</li><li>সময় ও পরিশ্রম বাঁচান</li><li>ভবিষ্যতের পরিকল্পনা করুন 🎯</li></ul></section>
+</div>
+</main></div>
+<script>
+const $ = id => document.getElementById(id);
+const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+const me = read('bi_profile');
+if (!me) location.replace('create-profile.html');
+$('name').textContent = me ? me.name : '';
+$('pic').src = (me && me.photo) || 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#0f4a33"/><circle cx="50" cy="38" r="18" fill="#ffe59a"/><path d="M16 96c4-44 64-44 68 0" fill="#ffe59a"/></svg>');
+
+const num = id => $(id).value.trim() === '' ? NaN : Number($(id).value);
+const fmt = v => v.toLocaleString('en-US', { maximumFractionDigits: 2 });
+const show = (id, html, bad) => { $(id).innerHTML = html; $(id).classList.toggle('bad', !!bad); };
+const onSubmit = (id, fn) => $(id).onsubmit = e => { e.preventDefault(); fn(); };
+
+function convert() {
+  const a = num('amt'), r = num('rate'), usd = $('cur').value === 'USD';
+  if (!(a >= 0) || !(r > 0)) return show('fxOut', 'সঠিক Amount ও রেট দিন।', true);
+  show('fxOut', `${usd ? '$' : '৳'}${fmt(a)} = <b>${usd ? '৳' : '$'}${fmt(usd ? a * r : a / r)}</b><br><small>আপনার দেওয়া রেট অনুযায়ী, এটি লাইভ রেট নয়।</small>`);
+}
+onSubmit('fx', convert);
+$('swap').onclick = () => { $('cur').value = $('cur').value === 'USD' ? 'BDT' : 'USD'; convert(); };
+$('cur').onchange = convert;
+
+onSubmit('be', () => {
+  const c = num('cost'), p = num('price'), v = num('unit') || 0;
+  if (!(c > 0) || !(p > 0) || v < 0) return show('beOut', 'Total Cost ও Selling Price শূন্যের বেশি দিন।', true);
+  if (p <= v) return show('beOut', 'বিক্রয়মূল্য প্রতি ইউনিটের খরচের চেয়ে বেশি না হলে খরচ উঠবে না।', true);
+  const units = Math.ceil(c / (p - v));
+  show('beOut', `কমপক্ষে <b>${fmt(units)} ইউনিট</b> বিক্রি করতে হবে।<br>বিক্রির পরিমাণ: $${fmt(units * p)}`);
+});
+
+onSubmit('pb', () => {
+  const i = num('inv'), a = num('annual');
+  if (!(i > 0) || Number.isNaN(a)) return show('pbOut', 'দুটি ঘরেই সঠিক সংখ্যা দিন।', true);
+  if (a <= 0) return show('pbOut', 'বার্ষিক লাভ শূন্য বা ক্ষতি হলে বিনিয়োগ ফেরত আসবে না।', true);
+  const months = Math.ceil(i / a * 12);
+  show('pbOut', `আনুমানিক সময়: <b>${Math.floor(months / 12)} বছর ${months % 12} মাস</b>`);
+});
+
+onSubmit('cr', () => {
+  const r = num('rev'), c = num('tcost');
+  if (!(r >= 0) || !(c >= 0)) { $('chart').innerHTML = ''; return show('crOut', 'Revenue ও Cost দুটোই দিন।', true); }
+  const p = r - c, max = Math.max(r, c, 1);
+  show('crOut', `${p < 0 ? 'ক্ষতি' : 'লাভ'}: <b>$${fmt(Math.abs(p))}</b>${r ? `<br>${p < 0 ? 'ক্ষতির' : 'লাভের'} হার: ${fmt(Math.abs(p) / r * 100)}%` : ''}`, p < 0);
+  const bar = (v, x, a, b, name) => { const h = v / max * 110; return `<linearGradient id="${name}" x1="0" x2="1" y1="0" y2="0"><stop stop-color="${b}"/><stop offset=".35" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><rect x="${x}" y="${135 - h}" width="62" height="${h}" rx="7" fill="url(#${name})"/><text x="${x + 31}" y="${129 - h}" text-anchor="middle">$${fmt(v)}</text><text x="${x + 31}" y="153" text-anchor="middle">${name}</text>`; };
+  $('chart').innerHTML = `<svg viewBox="0 0 280 160" role="img" aria-label="Revenue and cost chart">${[25, 62, 98, 135].map(y => `<line x1="20" x2="260" y1="${y}" y2="${y}" stroke="#ffffff1c"/>`).join('')}${bar(r, 60, '#6dff8d', '#0f9d46', 'Revenue')}${bar(c, 158, '#6fd3ff', '#0563ee', 'Cost')}</svg>`;
+});
+
+const menu = open => { document.body.classList.toggle('open', open); $('open').setAttribute('aria-expanded', open); };
+$('open').onclick = () => menu(!document.body.classList.contains('open'));
+$('shade').onclick = () => menu(false);
+addEventListener('keydown', e => { if (e.key === 'Escape') menu(false); });
+document.querySelectorAll('.go').forEach(b => b.onclick = () => b.closest('.tool').querySelector('input').focus());
+$('search').oninput = () => {
+  const q = $('search').value.trim().toLowerCase();
+  document.querySelectorAll('.tool').forEach(c => c.hidden = !c.textContent.toLowerCase().includes(q));
+};
+$('bell').onclick = () => $('note').hidden = !$('note').hidden;
+$('out').onclick = () => { localStorage.removeItem('bi_profile'); localStorage.removeItem('bi_out'); location.replace('index.html'); };
+addEventListener('pageshow', e => { if (e.persisted && !read('bi_profile')) location.replace('index.html'); });
+convert();
+</script></body></html>
