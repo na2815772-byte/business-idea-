@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Profile | Business Idea</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=Hind+Siliguri:wght@400;600&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:15px/1.55 'Plus Jakarta Sans','Hind Siliguri',system-ui,sans-serif;color:#f2fbf6;background:radial-gradient(900px 600px at 90% -5%,#12805466,transparent),radial-gradient(700px 500px at -10% 60%,#0b5a3a66,transparent),#010f0a;min-height:100vh}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}a{text-decoration:none;color:inherit}
+header,main,footer{max-width:1180px;margin:auto;padding:14px}
+header{display:flex;align-items:center;gap:10px}header b{font-size:20px;margin-right:auto}.g{color:#38f59b}
+.ib{width:46px;height:46px;flex:none;border-radius:15px;border:1px solid #e7c66a66;background:linear-gradient(160deg,#1f6248,#062016);box-shadow:inset 0 1px 0 #fff5,0 4px 0 #010a06,0 10px 18px #0008;font-size:20px}
+main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.full{grid-column:1/-1}
+.card{border-radius:22px;padding:20px;border:1px solid transparent;background:linear-gradient(155deg,#0d3d2b,#05221780 55%,#041a12) padding-box,linear-gradient(140deg,#8dffc699,#1d6a4b33 35%,#1d6a4b33 65%,#e7c66a99) border-box;box-shadow:inset 0 1px 0 #ffffff14,0 22px 40px #000a;min-width:0;overflow-wrap:anywhere}
+h3{font-size:16px;margin-bottom:12px}small{color:#9fc7b4}
+.hero{text-align:center;background:radial-gradient(100% 70% at 50% 0,#1a9a6488,transparent) padding-box,linear-gradient(160deg,#0d3d2b,#041a12) padding-box,linear-gradient(140deg,#ffe9a8,#1d6a4b 40%,#e7c66a) border-box}
+#pic{width:148px;height:148px;border-radius:50%;object-fit:cover;padding:5px;background:conic-gradient(#fff1b8,#b98a26,#fff7d6,#8d6a18,#fff1b8);box-shadow:0 14px 34px #000c,0 0 34px #e7c66a44}
+h1{font-size:28px;margin-top:10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:16px}
+.stat{padding:14px 8px;text-align:center;border-radius:16px;background:linear-gradient(#ffffff12,#ffffff04);border:1px solid #ffffff1c}.stat b{display:block;font-size:20px;color:#ffe59a}
+.row{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #ffffff14}.row span:last-child{text-align:right}
+.scroll{max-height:300px;overflow-y:auto}
+.bar{height:12px;border-radius:9px;background:#01140d;box-shadow:inset 0 2px 4px #000;margin:8px 0;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#0fbf68,#8dffc6)}
+.btn{border:1px solid #fff8;border-radius:30px;padding:11px 22px;font-weight:800;color:#2b1d00;background:linear-gradient(#fff3c0,#e9bd55 55%,#b58522);box-shadow:inset 0 2px 1px #fff9,0 5px 0 #6d4f10,0 12px 20px #0008;margin-top:12px}
+.btn.green{color:#022014;background:linear-gradient(#b4ffda,#2cf293 50%,#08a85a);box-shadow:inset 0 2px 1px #fff9,0 5px 0 #055531,0 12px 20px #0008}
+button:active{transform:translateY(3px)}
+#share{width:48px;height:48px;padding:0;border-radius:50%;display:grid;place-items:center;flex:none}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px 8px;margin-top:14px}.actions .btn{margin:0;min-height:48px;display:inline-flex;align-items:center;justify-content:center}.actions #dlink{flex:1 0 100%}
+aside{position:fixed;inset:0 auto 0 0;width:min(300px,86vw);z-index:5;padding:18px;overflow-y:auto;background:linear-gradient(170deg,#124a34,#03140d 55%,#010a07);border-right:1px solid #e7c66a66;box-shadow:20px 0 60px #000c;transform:translateX(-105%);visibility:hidden;transition:.3s}
+body.open aside{transform:none;visibility:visible}#shade{position:fixed;inset:0;z-index:4;background:#000a;display:none}body.open #shade{display:block}
+aside a,aside>button.nb{display:flex;gap:12px;align-items:center;width:100%;padding:9px 12px;margin-top:12px;border-radius:16px;font-weight:800;text-align:left;color:#fdf3d4;border:1px solid #e7c66a55;background:linear-gradient(#1c503c,#08261a 60%,#05180f);box-shadow:inset 0 1px 0 #fff4,0 4px 0 #010906,0 10px 16px #0008}
+aside i{font-style:normal;width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(145deg,#fff1b8,#e0b44c 50%,#9c7018);box-shadow:inset 0 1px 1px #fff}
+aside a.on{color:#2b1d00;background:linear-gradient(#fff0b5,#e5bb55 55%,#b98a26)}
+dialog{margin:auto;width:min(94vw,460px);max-height:90vh;color:#fff;background:linear-gradient(165deg,#0d3d2b,#02160e);border:1px solid #e7c66a;border-radius:22px;padding:22px}dialog::backdrop{background:#000c}
+label{display:block;margin-top:10px}input,textarea{width:100%;background:#010f0a;border:1px solid #2a7a58;border-radius:12px;padding:11px;margin-top:4px}
+footer{text-align:center}
+#load{position:fixed;inset:0;z-index:9;display:none;place-items:center;background:#010f0ae6}#load i{width:72px;height:72px;border-radius:50%;border:7px solid #1d6a4b;border-top-color:#ffe59a;animation:s .8s linear infinite}@keyframes s{to{transform:rotate(1turn)}}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<div id="load"><i></i></div><div id="shade"></div>
+<aside><button class="ib" id="close" aria-label="Close menu">✕</button>
+<a href="homepage.html"><i>🏠</i>Home</a><a href="analytics.html"><i>📊</i>Analytics</a><a href="tools.html"><i>🔧</i>Tools</a><a href="financial.html"><i>👛</i>Financial</a><a class="on" href="#"><i>👤</i>Profile</a><a href="business-ideas.html"><i>💡</i>Business Ideas</a><button class="nb" data-logout><i>🚪</i>Logout</button></aside>
+<header><button class="ib" id="open" aria-label="Open menu">⋮</button><b>Business <span class="g">Idea</span></b><button class="ib" id="bell" aria-label="Recent activity">🔔</button><button class="ib" id="gear" aria-label="Edit profile">⚙️</button></header>
+<main>
+<section class="card hero full"><img id="pic" alt="Profile"><h1 id="name"></h1><div>👑 Business Member</div><small id="sub"></small><br><button class="btn" id="edit">✏️ তথ্য এডিট করুন</button><div class="stats" id="top"></div></section>
+<section class="card full"><h3>✅ প্রোফাইল সম্পূর্ণতা <span id="pct"></span></h3><div class="bar"><i id="pbar"></i></div></section>
+<section class="card"><h3>👤 ব্যক্তিগত তথ্য</h3><p id="about"></p><div id="info"></div></section>
+<section class="card"><h3>🎯 আমার লক্ষ্য</h3><div id="goal"></div><h3 style="margin-top:22px">🏅 Achievements</h3><div class="stats" id="ach"></div></section>
+<section class="card full"><h3>📅 গত ৬ মাসের হিসাব</h3><div id="months"></div></section>
+<section class="card"><h3>🧾 সব লেনদেন</h3><div class="scroll" id="tx"></div></section>
+<section class="card"><h3>💡 আমার বিজনেস আইডিয়া</h3><div class="scroll" id="ideas"></div></section>
+<section class="card"><h3>📝 বাকি কাজ</h3><div class="scroll" id="todos"></div></section>
+<section class="card" id="actbox"><h3>🕘 সাম্প্রতিক কার্যক্রম</h3><div class="scroll" id="acts"></div></section>
+<div class="full" style="text-align:center"><button class="btn green" id="backup">⬇️ সব তথ্য ডাউনলোড</button> <button class="btn" data-logout>🚪 Logout</button></div>
+</main>
+<footer><small>© 2026 Business Idea. Built with ❤️ for Entrepreneurs</small></footer>
+<dialog id="box"><form id="form"><h3>প্রোফাইল এডিট</h3><label>প্রোফাইল ছবি<input type="file" id="file" accept="image/*"></label><div id="fields"></div><label>আমার সম্পর্কে<textarea name="about" rows="3"></textarea></label><button class="btn green">Save</button> <button class="btn" type="button" id="cancel">বাতিল</button></form></dialog>
+<dialog id="dl"><h3>আপনার রিপোর্ট তৈরি</h3><small>ডাউনলোড না হলে "শেয়ার" বা "কপি" ব্যবহার করুন। Facebook/Messenger-এর ভেতরে খুললে Chrome বা Safari-তে খুলুন।</small><br><div class="actions"><a class="btn green" id="dlink">⬇️ PDF ডাউনলোড</a> <button class="btn" type="button" id="share" aria-label="শেয়ার" title="শেয়ার"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg></button> <button class="btn" type="button" id="copy">📋 কপি</button> <button class="btn" type="button" id="dclose">বন্ধ</button></div></dialog>
+<script>
+addEventListener('click', e => {
+  const el = e.target.closest('a,button');
+  if (!el || el.hasAttribute('data-logout') || el.hasAttribute('download')) return;
+  const url = el.getAttribute('href');
+  if (url && url !== '#') { e.preventDefault(); $('load').style.display = 'grid'; setTimeout(() => location.href = url, 900); }
+}, true);
+addEventListener('pageshow', e => {
+  document.getElementById('load').style.display = 'none';
+  // লগআউটের পর Back চাপলে পুরোনো প্রোফাইল যেন না দেখায়
+  if (e.persisted && !read('bi_profile')) location.replace('index.html');
+});
+const $ = id => document.getElementById(id);
+const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+let me = read('bi_profile');
+if (!me) location.replace('create-profile.html');
+me = me || { name: '', email: '', country: '', photo: '' };
+let KEY = 'bi_data_' + me.email.toLowerCase(), d = read(KEY) || {}, photo = '';
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const money = n => (n < 0 ? '-$' : '$') + Math.abs(n).toLocaleString('en-US');
+const list = k => d[k] || [];
+const sum = (t, m) => list('entries').filter(e => e.type === t && (!m || e.month === m)).reduce((a, e) => a + e.amount, 0);
+const ym = i => { const n = new Date(), x = new Date(n.getFullYear(), n.getMonth() - i, 1); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0'); };
+const row = (a, b) => `<div class="row"><span>${esc(a)}</span><span>${esc(b)}</span></div>`;
+const fill = (id, html) => $(id).innerHTML = html || '<small>এখনো কিছু সেভ করা হয়নি।</small>';
+const stats = a => a.map(([t, v]) => `<div class="stat">${t}<b>${v}</b></div>`).join('');
+const FIELDS = [['name', 'নাম', 'text'], ['email', 'ইমেইল', 'email'], ['phone', 'ফোন', 'tel'], ['country', 'দেশ', 'text'], ['address', 'ঠিকানা', 'text'], ['business', 'ব্যবসার নাম', 'text'], ['website', 'ওয়েবসাইট', 'text'], ['joined', 'যোগদানের তারিখ', 'date']];
+const all = () => ({ ...me, ...(d.info || {}), name: me.name, email: me.email, country: me.country });
+function draw() {
+  const v = all(), r = sum('Revenue'), x = sum('Expense'), n = list('ideas').length;
+  $('pic').src = me.photo || 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#0f4a33"/><circle cx="50" cy="38" r="18" fill="#ffe59a"/><path d="M16 96c4-44 64-44 68 0" fill="#ffe59a"/></svg>');
+  $('name').textContent = v.name;
+  $('sub').textContent = v.business || v.email;
+  $('top').innerHTML = stats([['মোট আয়', money(r)], ['মোট ব্যয়', money(x)], ['নিট লাভ', money(r - x)], ['সঞ্চয়', money(sum('Saving'))], ['আইডিয়া', n]]);
+  const done = FIELDS.filter(f => v[f[0]]).length + (v.about ? 1 : 0) + (me.photo ? 1 : 0), pc = Math.round(done / (FIELDS.length + 2) * 100);
+  $('pct').textContent = pc + '%'; $('pbar').style.width = pc + '%';
+  $('about').textContent = v.about || '';
+  $('info').innerHTML = FIELDS.map(([k, l]) => row(l, v[k] || '—')).join('');
+  const mp = sum('Revenue', ym(0)) - sum('Expense', ym(0)), gp = d.goal ? Math.max(0, Math.round(mp / d.goal * 100)) : 0;
+  fill('goal', d.goal ? `মাসিক লাভের লক্ষ্য ${money(d.goal)}<div class="bar"><i style="width:${Math.min(gp, 100)}%"></i></div><b>${gp}%</b>` : '');
+  $('ach').innerHTML = [['⭐', '৫টি আইডিয়া', n >= 5], ['👑', '$5K লাভ', r - x >= 5000], ['🎯', 'লক্ষ্য পূরণ', gp >= 100]].map(([i, t, ok]) => `<div class="stat" style="opacity:${ok ? 1 : .35}">${i}<br>${t}</div>`).join('');
+  $('months').innerHTML = [0, 1, 2, 3, 4, 5].map(i => { const a = sum('Revenue', ym(i)), b = sum('Expense', ym(i)); return row(ym(i), `আয় ${money(a)} | ব্যয় ${money(b)} | লাভ ${money(a - b)}`); }).join('');
+  fill('tx', list('entries').map(e => row(e.type + ' (' + e.month + ')', money(e.amount))).reverse().join(''));
+  fill('ideas', list('ideas').map(i => `<div class="row"><div><b>${esc(i.title)}</b><br><small>${esc(i.about)}</small></div></div>`).join(''));
+  fill('todos', list('todos').map(t => row(t, '⏳')).join(''));
+  fill('acts', list('acts').map(a => row(a.text, new Date(a.at).toLocaleDateString())).join(''));
+}
+const openEdit = () => {
+  const v = all(); photo = ''; $('file').value = '';
+  $('fields').innerHTML = FIELDS.map(([k, l, t]) => `<label>${l}<input name="${k}" type="${t}" value="${esc(v[k] || '')}" ${k === 'name' || k === 'email' ? 'required' : ''}></label>`).join('');
+  $('form').elements.about.value = v.about || '';
+  $('box').showModal();
+};
+$('file').onchange = () => {
+  const f = $('file').files[0]; if (!f) return;
+  const img = new Image();
+  img.onload = () => {
+    const s = Math.min(img.width, img.height), c = document.createElement('canvas');
+    c.width = c.height = 400;
+    c.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 400, 400);
+    photo = c.toDataURL('image/jpeg', .85); URL.revokeObjectURL(img.src);
+  };
+  img.src = URL.createObjectURL(f);
+};
+$('form').onsubmit = e => {
+  e.preventDefault();
+  if (!read('bi_profile')) return location.replace('index.html');
+  const v = Object.fromEntries(new FormData($('form'))), key = 'bi_data_' + v.email.toLowerCase();
+  if (key !== KEY && localStorage.getItem(key)) return alert('এই ইমেইলে আগে থেকেই অন্য অ্যাকাউন্টের তথ্য আছে।');
+  const next = { ...me, name: v.name, email: v.email, country: v.country, photo: photo || me.photo };
+  if ('phone' in me) next.phone = v.phone;
+  const data = { ...d, info: v };
+  try {
+    localStorage.setItem(key, JSON.stringify(data));
+    localStorage.setItem('bi_profile', JSON.stringify(next));
+  } catch (err) { return alert('তথ্য সেভ করা যায়নি।'); }
+  if (key !== KEY) localStorage.removeItem(KEY);
+  me = next; d = data; KEY = key; $('box').close(); draw();
+};
+$('edit').onclick = $('gear').onclick = openEdit;
+$('cancel').onclick = () => $('box').close();
+$('open').onclick = () => document.body.classList.add('open');
+$('close').onclick = $('shade').onclick = () => document.body.classList.remove('open');
+$('bell').onclick = () => $('actbox').scrollIntoView({ behavior: 'smooth' });
+// রিপোর্ট বানানো: মানুষ পড়তে পারে এমন HTML ফাইল
+let file, text = '', fileUrl = '';
+function makeReport() {
+  const v = all(), r = sum('Revenue'), x = sum('Expense');
+  const parts = [
+    ['ব্যক্তিগত তথ্য', [...FIELDS.map(([k, l]) => [l, v[k] || '—']), ['আমার সম্পর্কে', v.about || '—']]],
+    ['সারসংক্ষেপ', [['মোট আয়', money(r)], ['মোট ব্যয়', money(x)], ['নিট লাভ', money(r - x)], ['সঞ্চয়', money(sum('Saving'))], ['মাসিক লক্ষ্য', d.goal ? money(d.goal) : '—']]],
+    ['সব লেনদেন', list('entries').map(e => [e.type + ' (' + e.month + ')', money(e.amount)])],
+    ['বিজনেস আইডিয়া', list('ideas').map(i => [i.title, i.about || ''])],
+    ['বাকি কাজ', list('todos').map((t, i) => [i + 1, t])],
+    ['সাম্প্রতিক কার্যক্রম', list('acts').map(a => [a.text, new Date(a.at).toLocaleDateString()])]
+  ];
+  text = parts.map(([h, rows]) => h + '\n' + (rows.map(([a, b]) => a + ': ' + b).join('\n') || '—')).join('\n\n');
+  return { name: v.name, parts };
+}
+// প্রতিটি পাতা ছবি হিসেবে আঁকা হয়, তাই বাংলা লেখা ভাঙে না
+function drawPages({ name, parts }) {
+  const W = 1240, H = 1754, M = 80, LW = 340, pages = [];
+  const font = (size, bold) => `${bold ? 600 : 400} ${size}px 'Hind Siliguri', system-ui, sans-serif`;
+  let c, g, y;
+  const page = () => {
+    c = document.createElement('canvas'); c.width = W; c.height = H; g = c.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.textBaseline = 'top'; pages.push(c); y = M;
+  };
+  const chars = s => window.Intl && Intl.Segmenter ? [...new Intl.Segmenter().segment(s)].map(x => x.segment) : [...s];
+  const wrap = (value, width) => {
+    const out = [];
+    String(value).split('\n').forEach(p => {
+      let line = '';
+      p.split(' ').forEach(word => {
+        const next = line ? line + ' ' + word : word;
+        if (g.measureText(next).width <= width) { line = next; return; }
+        if (line) out.push(line);
+        line = '';
+        chars(word).forEach(ch => {
+          if (line && g.measureText(line + ch).width > width) { out.push(line); line = ''; }
+          line += ch;
+        });
+      });
+      out.push(line);
+    });
+    return out;
+  };
+  page();
+  g.font = font(48, true); g.fillStyle = '#0b5a3a';
+  wrap(name, W - 2 * M).forEach(l => { g.fillText(l, M, y); y += 70; });
+  parts.forEach(([title, rows]) => {
+    if (y + 150 > H - M) page();
+    y += 24; g.font = font(34, true); g.fillStyle = '#0b5a3a'; g.fillText(title, M, y); y += 58;
+    (rows.length ? rows : [['—', '']]).forEach(([a, b]) => {
+      g.font = font(26, true); const left = wrap(a, LW - 24);
+      g.font = font(26); const right = wrap(b ?? '', W - 2 * M - LW - 24);
+      const n = Math.max(left.length, right.length);
+      for (let i = 0; i < n;) {
+        let fit = Math.floor((H - M - y - 20) / 40);
+        if (fit < 1) { page(); continue; }
+        fit = Math.min(fit, n - i);
+        const h = fit * 40 + 20;
+        g.strokeStyle = '#bbb'; g.strokeRect(M, y, LW, h); g.strokeRect(M + LW, y, W - 2 * M - LW, h);
+        g.fillStyle = '#111';
+        for (let j = 0; j < fit; j++) {
+          g.font = font(26, true); g.fillText(left[i + j] || '', M + 12, y + 10 + j * 40);
+          g.font = font(26); g.fillText(right[i + j] || '', M + LW + 12, y + 10 + j * 40);
+        }
+        y += h; i += fit;
+      }
+    });
+  });
+  return pages;
+}
+// কোনো বাইরের লাইব্রেরি ছাড়া PDF ফাইল তৈরি
+function toPdf(pages) {
+  const enc = new TextEncoder(), chunks = [], offsets = [];
+  let size = 0;
+  const put = x => { const b = typeof x === 'string' ? enc.encode(x) : x; chunks.push(b); size += b.length; };
+  const obj = (id, head, stream) => {
+    offsets[id] = size; put(`${id} 0 obj\n${head}\n`);
+    if (stream) { put('stream\n'); put(stream); put('\nendstream\n'); }
+    put('endobj\n');
+  };
+  put('%PDF-1.4\n');
+  obj(1, '<</Type/Catalog/Pages 2 0 R>>');
+  obj(2, `<</Type/Pages/Count ${pages.length}/Kids[${pages.map((_, i) => 3 + i * 3 + ' 0 R').join(' ')}]>>`);
+  pages.forEach((c, i) => {
+    const id = 3 + i * 3;
+    const img = Uint8Array.from(atob(c.toDataURL('image/jpeg', .92).split(',')[1]), ch => ch.charCodeAt(0));
+    const draw = 'q 595 0 0 842 0 0 cm /I Do Q';
+    obj(id, `<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</I ${id + 2} 0 R>>>>/Contents ${id + 1} 0 R>>`);
+    obj(id + 1, `<</Length ${draw.length}>>`, draw);
+    obj(id + 2, `<</Type/XObject/Subtype/Image/Width ${c.width}/Height ${c.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${img.length}>>`, img);
+  });
+  const xref = size, count = offsets.length;
+  put(`xref\n0 ${count}\n0000000000 65535 f \n`);
+  for (let i = 1; i < count; i++) put(String(offsets[i]).padStart(10, '0') + ' 00000 n \n');
+  put(`trailer\n<</Size ${count}/Root 1 0 R>>\nstartxref\n${xref}\n%%EOF`);
+  return new File(chunks, 'my-profile-report.pdf', { type: 'application/pdf' });
+}
+$('backup').onclick = async () => {
+  $('load').style.display = 'grid';
+  try {
+    const report = makeReport();
+    // ফন্ট লোড হওয়ার জন্য সর্বোচ্চ ৩ সেকেন্ড অপেক্ষা
+    if (document.fonts) await Promise.race([Promise.all([400, 600].map(w => document.fonts.load(w + " 26px 'Hind Siliguri'", 'বাংলা'))).catch(() => {}), new Promise(ok => setTimeout(ok, 3000))]);
+    file = toPdf(drawPages(report));
+    if (fileUrl) URL.revokeObjectURL(fileUrl);
+    fileUrl = URL.createObjectURL(file);
+    $('dlink').href = fileUrl; $('dlink').download = file.name;
+    $('copy').textContent = '📋 কপি';
+    $('dl').showModal();
+  } catch (err) { alert('রিপোর্ট তৈরি করা যায়নি: ' + err.message); }
+  $('load').style.display = 'none';
+};
+// শেয়ার বাটন: ফোনের নিজস্ব শেয়ার মেনু খোলে, ব্যবহারকারী নিজে অ্যাপ বেছে নেবেন
+$('share').onclick = () => {
+  if (!navigator.share) return alert('এই ব্রাউজারে শেয়ার মেনু খোলা যায় না। পেজটি Chrome বা Safari-তে খুলুন।');
+  const title = 'আমার প্রোফাইল রিপোর্ট';
+  // PDF শেয়ার সমর্থিত না হলে রিপোর্টের লেখা শেয়ার হবে
+  const data = navigator.canShare && navigator.canShare({ files: [file] }) ? { files: [file], title } : { title, text };
+  navigator.share(data).catch(e => { if (e.name !== 'AbortError') alert('শেয়ার করা যায়নি। আগে PDF ডাউনলোড করে পাঠান।'); });
+};
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText(text); }
+  catch (e) {
+    const t = document.createElement('textarea'); t.value = text; $('dl').append(t); t.select();
+    const ok = document.execCommand('copy'); t.remove();
+    if (!ok) return alert('কপি করা যায়নি।');
+  }
+  $('copy').textContent = '✅ কপি হয়েছে';
+};
+$('dclose').onclick = () => $('dl').close();
+document.querySelectorAll('[data-logout]').forEach(b => b.onclick = () => {
+  localStorage.removeItem('bi_profile');
+  localStorage.removeItem('bi_out');
+  location.replace('index.html');
+});
+draw();
+</script></body></html>
