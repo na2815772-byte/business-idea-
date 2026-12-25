@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create Profile | Business Idea</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+:root{--bg:#03110d;--panel:#08251c;--deep:#0d3d2e;--mint:#2fe39a;--gold:#f3cf6b;--gold2:#c99a2e;--text:#f2fbf6;--muted:#9dbdb0;--line:rgba(243,207,107,.28)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--text);min-height:100vh;padding:14px;background:radial-gradient(circle at 90% 10%,#14553f 0,transparent 45%),var(--bg)}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wrap{max-width:1180px;margin:auto}
+.card{background:linear-gradient(160deg,#0a2a20,#041610);border:1px solid var(--line);border-radius:22px;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+
+header{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:12px 18px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);margin-right:auto}
+.brand svg{width:44px;height:44px;color:var(--mint)}
+.brand b{display:block;font-size:22px;font-weight:800}.brand b span{color:var(--gold)}
+.brand small{color:var(--muted)}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav a{display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 12px;border-radius:14px;border:1px solid transparent;color:var(--muted);font-size:12px;font-weight:600;text-decoration:none;white-space:nowrap}
+nav a.on,nav a:hover{color:var(--gold);border-color:var(--line);background:linear-gradient(#1c4533,#0b2a1f);box-shadow:0 3px 0 #02100b}
+.search{display:flex;align-items:center;gap:8px;background:#02100c;border:1px solid var(--line);border-radius:40px;padding:5px 5px 5px 16px}
+.search input{background:none;border:0;outline:0;color:var(--text);font:inherit;width:120px;min-width:0}
+
+main{max-width:680px;margin:16px auto 0}
+.formside{padding:30px clamp(18px,4vw,44px) 34px}
+.top{text-align:center;margin-bottom:24px}
+.badge{display:grid;place-items:center;width:84px;height:84px;border-radius:50%;margin:0 auto 12px;background:radial-gradient(#1c6046,#0b2c20);border:1px solid var(--line);color:var(--gold)}
+.badge svg{width:44px;height:44px}
+h2{font-size:clamp(28px,4vw,40px);font-weight:800}
+.top p{color:var(--muted);margin-top:4px}
+.top .bar{width:150px;height:5px;border-radius:9px;margin:12px auto 0;background:linear-gradient(90deg,var(--gold2),var(--gold),var(--gold2))}
+
+.field{margin-bottom:16px}
+.field>label{display:flex;align-items:center;gap:10px;font-weight:700;margin-bottom:8px}
+.field>label i{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#0f3a2b;border:1px solid var(--line);color:var(--mint)}
+em{color:#ff6b6b;font-style:normal}
+.input{width:100%;height:52px;border-radius:14px;border:1.5px solid rgba(157,189,176,.3);background:#02110c;color:var(--text);font:inherit;font-size:16px;padding:0 16px;outline:0;transition:.2s}
+.input:focus{border-color:var(--gold);box-shadow:0 0 0 4px rgba(243,207,107,.15)}
+.field.bad .input,.field.bad .drop{border-color:#ff6b6b}
+.err{display:none;color:#ff8f8f;font-size:13px;margin-top:6px}
+.field.bad .err{display:block}
+
+.drop{display:flex;align-items:center;gap:18px;padding:18px;border:1.5px dashed var(--mint);border-radius:18px;background:#051c14}
+.avatar{width:100px;height:100px;border-radius:50%;background:#12382b;display:grid;place-items:center;overflow:hidden;color:var(--muted);flex:none;border:2px solid var(--gold2)}
+.avatar svg{width:56px;height:56px}.avatar img{width:100%;height:100%;object-fit:cover}
+.up{flex:1;text-align:center;font-size:13px;color:var(--muted)}
+.up p{margin:10px 0 8px}
+.tag{display:inline-block;background:#0f3a2b;color:var(--mint);font-weight:700;padding:3px 12px;border-radius:20px}
+
+/* premium buttons */
+.btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:10px;border:1px solid #fff0bd;border-radius:50px;cursor:pointer;font:inherit;font-weight:800;color:#2a1d02;background:linear-gradient(180deg,#ffeeb0 0%,#f3cf6b 45%,#c99a2e 100%);box-shadow:inset 0 2px 1px rgba(255,255,255,.7),0 5px 0 #7a5a12,0 12px 24px rgba(243,207,107,.28);transition:transform .12s,box-shadow .12s,filter .2s}
+.btn::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:35%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent);transform:skewX(-20deg);animation:shine 3.5s infinite}
+@keyframes shine{60%,100%{left:140%}}
+.btn:hover{filter:brightness(1.07)}
+.btn:active{transform:translateY(4px);box-shadow:inset 0 2px 1px rgba(255,255,255,.6),0 1px 0 #7a5a12}
+.btn:focus-visible{outline:3px solid var(--mint);outline-offset:4px}
+.btn:disabled{opacity:.7;cursor:wait}
+.btn.sm{padding:12px 26px}
+.btn.big{width:100%;height:62px;font-size:18px;margin-top:8px}
+.btn.round{width:38px;height:38px;border-radius:50%;box-shadow:0 3px 0 #7a5a12;flex:none}
+.arrow{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#1d1703;color:var(--gold)}
+
+@media(max-width:1000px){header nav{order:3;width:100%;justify-content:space-between}}
+@media(max-width:800px){
+  body{padding:10px}
+}
+@media(max-width:520px){
+  .brand b{font-size:19px}.brand svg{width:36px;height:36px}
+  header{padding:12px;gap:10px}
+  .search input{width:70px}
+  nav{gap:0}nav a{flex:1;padding:8px 2px;font-size:10px;white-space:normal;text-align:center}
+  .drop{flex-direction:column}
+}
+@media(prefers-reduced-motion:reduce){*,*::after{animation:none!important}}
+</style>
+</head>
+<body>
+<svg style="display:none">
+  <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></symbol>
+  <symbol id="logo" viewBox="0 0 24 24"><path d="M4 21v-5M10 21v-8M16 21v-10M3 12l6-5 4 2 7-6M15 3h5v5"/></symbol>
+</svg>
+
+<div class="wrap">
+<header class="card">
+  <a class="brand" href="homepage.html">
+    <svg class="i"><use href="#logo"/></svg>
+    <span><b>Business <span>Idea</span></b><small>Dream • Plan • Grow</small></span>
+  </a>
+  <nav>
+    <a class="on" href="homepage.html"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v11h5v-6h4v6h5V10"/></svg>Home</a>
+    <a href="analytics.html"><svg class="i" viewBox="0 0 24 24"><path d="M5 21v-7M12 21V9M19 21V4"/></svg>Analytics</a>
+    <a href="tools.html"><svg class="i" viewBox="0 0 24 24"><path d="M15 4a5 5 0 0 0-5 7l-7 7 3 3 7-7a5 5 0 0 0 7-6l-3 3-3-1-1-3z"/></svg>Tools</a>
+    <a href="financial.html"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 9c-1-2-6-2-6 .5s6 2 6 4.500-5 3-6 .5M12 5.500v13"/></svg>Financial</a>
+    <a href="create-profile.html?edit=1"><svg class="i"><use href="#user"/></svg>Profile</a>
+  </nav>
+  <form class="search" id="searchForm">
+    <input id="q" type="search" placeholder="Search..." aria-label="Search">
+    <button class="btn round" aria-label="Search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+  </form>
+</header>
+
+<main class="card">
+  <section class="formside">
+    <div class="top">
+      <div class="badge"><svg class="i"><use href="#user"/></svg></div>
+      <h2>Create Profile</h2>
+      <p>Fill in the details below to create your profile</p>
+      <div class="bar"></div>
+    </div>
+
+    <form id="profileForm" novalidate>
+      <div class="field">
+        <label for="name"><i><svg class="i"><use href="#user"/></svg></i>Full Name <em>*</em></label>
+        <input class="input" id="name" autocomplete="name" placeholder="Enter your full name">
+        <div class="err">Please enter your full name (at least 3 characters).</div>
+      </div>
+      <div class="field">
+        <label for="email"><i><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></i>Email Address <em>*</em></label>
+        <input class="input" id="email" type="email" autocomplete="email" placeholder="Enter your email address">
+        <div class="err">Please enter a valid email address.</div>
+      </div>
+      <div class="field">
+        <label for="phone"><i><svg class="i" viewBox="0 0 24 24"><path d="M5 3h4l2 5-3 2a12 12 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg></i>Phone Number <em>*</em></label>
+        <input class="input" id="phone" type="tel" autocomplete="tel" placeholder="Enter your phone number">
+        <div class="err">Please enter a valid phone number (Bangladesh: 01XXXXXXXXX).</div>
+      </div>
+      <div class="field">
+        <label for="country"><i><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18-5-5-5-13 0-18"/></svg></i>Country <em>*</em></label>
+        <select class="input" id="country"></select>
+      </div>
+      <div class="field">
+        <label for="photo"><i><svg class="i" viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.500"/></svg></i>Profile Picture <em>*</em></label>
+        <div class="drop">
+          <div class="avatar" id="avatar"><svg class="i"><use href="#user"/></svg></div>
+          <div class="up">
+            <button type="button" class="btn sm" id="uploadBtn">⬆ Upload Photo</button>
+            <p>Choose an image from your gallery.</p>
+            <span class="tag">JPG or PNG • Max 2 MB</span>
+            <input type="file" id="photo" accept="image/png,image/jpeg" hidden>
+          </div>
+        </div>
+        <div class="err" id="photoErr">Please upload a profile picture.</div>
+      </div>
+      <button class="btn big" id="submitBtn"><svg class="i"><use href="#user"/></svg><span id="btnText">Create Profile</span><span class="arrow">→</span></button>
+    </form>
+  </section>
+</main>
+</div>
+
+<script>
+const KEY = 'bi_profile';
+const $ = id => document.getElementById(id);
+
+function loadProfile(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch(e) { return null; } }
+
+const saved = loadProfile();
+const editing = new URLSearchParams(location.search).has('edit');
+// Profile already created: go straight to the home page
+if (saved && !editing) location.replace('homepage.html');
+
+[['BD','Bangladesh'],['IN','India'],['PK','Pakistan'],['NP','Nepal'],['LK','Sri Lanka'],['SA','Saudi Arabia'],['AE','United Arab Emirates'],['QA','Qatar'],['KW','Kuwait'],['OM','Oman'],['MY','Malaysia'],['SG','Singapore'],['CN','China'],['JP','Japan'],['KR','South Korea'],['TR','Turkey'],['GB','United Kingdom'],['US','United States'],['CA','Canada'],['AU','Australia'],['DE','Germany'],['FR','France'],['IT','Italy']]
+.forEach(([code,name]) => {
+  const flag = String.fromCodePoint(...[...code].map(c => 127397 + c.charCodeAt()));
+  $('country').add(new Option(flag + '  ' + name, name));
+});
+
+let photoData = '';
+function showPhoto(src){
+  const img = new Image(); img.src = src; img.alt = 'Profile preview';
+  $('avatar').replaceChildren(img);
+}
+function mark(el, ok){ el.closest('.field').classList.toggle('bad', !ok); return ok; }
+
+if (saved) {
+  ['name','email','phone','country'].forEach(k => $(k).value = saved[k] || '');
+  if (saved.photo) { photoData = saved.photo; showPhoto(photoData); }
+  $('btnText').textContent = 'Update Profile';
+}
+
+$('uploadBtn').onclick = () => $('photo').click();
+
+$('photo').onchange = e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const fail = msg => { $('photoErr').textContent = msg; mark($('photo'), false); e.target.value = ''; };
+  if (!['image/jpeg','image/png'].includes(file.type)) return fail('Only JPG or PNG images are allowed.');
+  if (file.size > 2 * 1024 * 1024) return fail('Image must be 2 MB or smaller.');
+  const url = URL.createObjectURL(file), img = new Image();
+  img.onload = () => {
+    // Crop to a 300x300 square so it fits easily in storage
+    const s = Math.min(img.width, img.height), c = document.createElement('canvas');
+    c.width = c.height = 300;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 300, 300);
+    ctx.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 300, 300);
+    photoData = c.toDataURL('image/jpeg', .85);
+    showPhoto(photoData); mark($('photo'), true);
+    URL.revokeObjectURL(url);
+  };
+  img.onerror = () => fail('This image could not be read.');
+  img.src = url;
+};
+
+const rules = {
+  name: v => v.length >= 3,
+  email: v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v),
+  phone: v => {
+    const n = v.replace(/[\s\-()]/g, '');
+    return $('country').value === 'Bangladesh' ? /^(\+?88)?01[3-9]\d{8}$/.test(n) : /^\+?\d{7,15}$/.test(n);
+  }
+};
+Object.keys(rules).forEach(k => $(k).oninput = () => $(k).closest('.field').classList.remove('bad'));
+
+$('profileForm').onsubmit = e => {
+  e.preventDefault();
+  let firstBad = null;
+  Object.entries(rules).forEach(([k, test]) => {
+    if (!mark($(k), test($(k).value.trim()))) firstBad = firstBad || $(k);
+  });
+  if (!photoData) { $('photoErr').textContent = 'Please upload a profile picture.'; mark($('photo'), false); firstBad = firstBad || $('uploadBtn'); }
+  else mark($('photo'), true);
+  if (firstBad) { firstBad.focus(); firstBad.scrollIntoView({behavior:'smooth', block:'center'}); return; }
+
+  const profile = { name:$('name').value.trim(), email:$('email').value.trim(), phone:$('phone').value.trim(), country:$('country').value, photo:photoData };
+  try { localStorage.setItem(KEY, JSON.stringify(profile)); }
+  catch(err) { alert('Profile could not be saved. Please open the site in a normal browser (not private mode).'); return; }
+
+  $('submitBtn').disabled = true;
+  $('btnText').textContent = 'Profile Created ✓';
+  setTimeout(() => location.href = 'homepage.html', 800);
+};
+
+// Search: opens the matching page
+$('searchForm').onsubmit = e => {
+  e.preventDefault();
+  const q = $('q').value.trim().toLowerCase();
+  if (!q) return $('q').focus();
+  const link = [...document.querySelectorAll('nav a')].find(a => a.textContent.toLowerCase().includes(q));
+  if (link) location.href = link.href; else alert('No page found for "' + q + '"');
+};
+</script>
+</body>
+</html>
