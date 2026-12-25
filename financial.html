@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#020b06">
+<title>Financial Management | Business Idea</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Caveat:wght@700&family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* ========== 1. THEME ========== */
+:root{
+  --bg:#020b06; --panel:#06170d; --line:rgba(46,255,110,.28); --line-strong:rgba(46,255,110,.65);
+  --green:#2dfc6f; --green-2:#10c94e; --mint:#8dffb0; --red:#ff4d5e; --blue:#24a8ff; --gold:#ffc928;
+  --text:#f3fff6; --muted:#a8c4b1;
+  --radius:18px;
+  --shadow:0 18px 40px -18px rgba(0,0,0,.9);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:Poppins,"Hind Siliguri",system-ui,sans-serif;color:var(--text);min-height:100vh;
+  background:
+    radial-gradient(900px 500px at 85% -5%,rgba(20,200,80,.20),transparent 60%),
+    radial-gradient(700px 500px at -10% 60%,rgba(20,160,70,.14),transparent 60%),
+    var(--bg);
+  background-attachment:fixed;
+}
+body.lock{overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+a{color:inherit;text-decoration:none}
+svg.i{width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+
+/* ========== 2. TOP BAR ========== */
+.topbar{
+  position:sticky;top:0;z-index:30;display:grid;align-items:center;gap:14px;
+  grid-template-columns:auto auto minmax(0,1fr) auto;
+  padding:12px clamp(12px,2.4vw,28px);
+  background:rgba(2,13,7,.82);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--line);
+}
+.icon-btn{
+  position:relative;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:18px;
+  border:1px solid var(--line);background:linear-gradient(160deg,#0d2b18,#04120a);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07);transition:.2s;
+}
+.icon-btn:hover{border-color:var(--line-strong);box-shadow:0 0 18px rgba(45,252,111,.35);transform:translateY(-1px)}
+.dots svg{fill:currentColor;stroke:none;font-size:22px}
+.brand{display:flex;align-items:center;gap:10px;line-height:1.2}
+.brand .logo{font-size:38px;color:var(--green);filter:drop-shadow(0 0 8px rgba(45,252,111,.7))}
+.brand b{font-size:18px;display:block;white-space:nowrap}
+.brand b span{color:var(--green)}
+.brand small{font-size:11px;color:var(--muted);white-space:nowrap}
+.search{
+  justify-self:center;width:100%;max-width:760px;display:flex;align-items:center;gap:12px;height:48px;padding:0 18px;
+  border-radius:50px;border:1px solid var(--line-strong);background:linear-gradient(180deg,#06180d,#030f08);
+  box-shadow:0 0 18px rgba(45,252,111,.15),inset 0 2px 8px rgba(0,0,0,.5);
+}
+.search svg{color:var(--green)}
+.search input{flex:1;min-width:0;background:none;border:0;outline:0;font-size:14px}
+.search:focus-within{box-shadow:0 0 24px rgba(45,252,111,.4)}
+.top-actions{display:flex;gap:10px}
+.badge{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:20px;background:var(--red);font-size:11px;font-weight:700;display:grid;place-items:center;box-shadow:0 0 10px rgba(255,77,94,.8)}
+.pop{
+  position:fixed;top:76px;right:clamp(12px,2.4vw,28px);width:min(320px,calc(100vw - 24px));z-index:35;
+  background:#071a0f;border:1px solid var(--line-strong);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow);
+}
+.pop[hidden]{display:none}
+.pop h4{font-size:14px;margin-bottom:8px}
+.pop p,.pop button{display:block;width:100%;text-align:left;font-size:13px;padding:10px;border-radius:10px;color:var(--muted)}
+.pop p+p{border-top:1px solid var(--line)}
+.pop button:hover{background:rgba(45,252,111,.1);color:var(--text)}
+
+/* ========== 3. DRAWER (three-dot menu) ========== */
+.overlay{position:fixed;inset:0;z-index:40;background:rgba(0,5,2,.7);backdrop-filter:blur(4px);opacity:0;visibility:hidden;transition:.3s}
+.overlay.open{opacity:1;visibility:visible}
+.drawer{
+  position:fixed;top:0;bottom:0;left:0;z-index:41;width:min(300px,86vw);overflow-y:auto;overscroll-behavior:contain;
+  padding:18px 14px calc(18px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,#082313,#030d07 60%);border-right:1px solid var(--line-strong);
+  box-shadow:20px 0 60px rgba(0,0,0,.7),4px 0 24px rgba(45,252,111,.15);
+  transform:translateX(-105%);visibility:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility .35s;
+}
+.drawer.open{transform:none;visibility:visible}
+.close{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:10px}
+.profile{text-align:center;padding:20px 0 16px;border-bottom:1px solid var(--line)}
+.avatar{
+  position:relative;width:100px;height:100px;margin:0 auto 12px;border-radius:50%;overflow:hidden;display:grid;place-items:center;
+  font-size:30px;font-weight:700;background:linear-gradient(145deg,#155d31,#07200f);
+  border:3px solid var(--green);box-shadow:0 0 26px rgba(45,252,111,.55);
+}
+.avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.profile h3{font-size:18px;overflow-wrap:anywhere}
+.info{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.edit-profile{display:block;margin:10px auto 0;font-size:12px;color:var(--mint);text-decoration:underline}
+.member{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:4px 14px;border-radius:30px;border:1px solid var(--line-strong);color:var(--mint);font-size:12px;font-weight:600}
+.member svg{color:var(--gold)}
+.nav{margin:14px 0;display:grid;gap:6px}
+.nav a{display:flex;align-items:center;gap:16px;padding:12px 16px;border-radius:14px;font-size:15px;font-weight:500;border:1px solid transparent;transition:.2s}
+.nav a svg{color:var(--green);font-size:20px}
+.nav a:hover{background:rgba(45,252,111,.09);transform:translateX(4px)}
+.nav a.active{background:linear-gradient(90deg,rgba(20,160,65,.55),rgba(45,252,111,.18));border-color:var(--line-strong);box-shadow:0 0 20px rgba(45,252,111,.25),inset 0 1px 0 rgba(255,255,255,.12)}
+.ai{display:flex;gap:12px;align-items:center;padding:14px;border-radius:var(--radius);border:1px solid var(--line-strong);background:radial-gradient(circle at 0 0,rgba(45,252,111,.22),transparent 65%),#05160c}
+.ai .bot{font-size:48px;color:#dff;filter:drop-shadow(0 0 8px #24a8ff)}
+.ai b{font-size:14px;display:block}
+.ai small{font-size:12px;color:var(--muted);display:block;margin-bottom:8px}
+.ai a{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:30px;font-size:12px;font-weight:700;color:#032b10;background:linear-gradient(180deg,#8dffb0,#22df5e)}
+.logout{margin-top:14px;width:100%;display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:14px;font-weight:600;color:var(--red);border:1px solid rgba(255,77,94,.45);background:rgba(255,40,60,.07)}
+.logout:hover{background:rgba(255,40,60,.18)}
+
+/* ========== 4. LAYOUT ========== */
+main{max-width:1400px;margin:0 auto;padding:clamp(12px,2.4vw,28px);display:grid;gap:clamp(12px,1.6vw,20px)}
+.panel{
+  min-width:0;border-radius:var(--radius);border:1px solid var(--line);padding:18px;
+  background:linear-gradient(165deg,rgba(13,48,27,.75),rgba(3,16,9,.95) 55%);
+  box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.06);
+  transition:border-color .25s,box-shadow .25s;
+}
+.panel:hover{border-color:var(--line-strong);box-shadow:var(--shadow),0 0 26px rgba(45,252,111,.14)}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}
+.head h2{display:flex;align-items:center;gap:10px;font-size:16px}
+.head h2 svg{color:var(--green);font-size:22px}
+.link{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:6px 12px;border-radius:30px;border:1px solid var(--line);white-space:nowrap}
+.link:hover{background:var(--green);color:#032b10}
+
+/* ========== 5. BANNER ========== */
+.banner{
+  position:relative;overflow:hidden;display:flex;align-items:center;gap:clamp(14px,3vw,40px);
+  min-height:190px;padding:18px clamp(16px,3vw,40px);border-radius:22px;border:1px solid var(--line-strong);
+  background:linear-gradient(115deg,transparent 55%,rgba(45,252,111,.16) 72%,transparent 73%),
+             radial-gradient(500px 260px at 10% 60%,rgba(45,252,111,.25),transparent 70%),
+             linear-gradient(120deg,#072214,#010a05 60%,#06381a);
+  box-shadow:0 0 30px rgba(45,252,111,.2),var(--shadow);
+}
+.banner .art{width:clamp(90px,17vw,220px);flex:none;filter:drop-shadow(0 14px 18px rgba(0,0,0,.6))}
+.banner .copy{flex:1;min-width:0}
+.banner h1{font-size:clamp(22px,3.6vw,44px);font-weight:800;line-height:1.15;letter-spacing:-.5px}
+.banner h1 span{background:linear-gradient(180deg,#a6ffc0,#16e05a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.banner p{margin-top:8px;color:#d4ecda;font-size:clamp(12px,1.4vw,16px)}
+.slogan{font-family:Caveat,cursive;font-size:clamp(22px,2.6vw,36px);line-height:1.1;transform:rotate(-7deg);text-align:center;border-bottom:3px solid var(--gold);padding-bottom:6px;white-space:nowrap}
+.slogan em{color:var(--green);font-style:normal}
+
+/* ========== 6. STAT CARDS ========== */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.4vw,18px)}
+.stat{
+  --c:var(--green);position:relative;overflow:hidden;min-width:0;padding:18px 16px 40px;border-radius:var(--radius);
+  border:1px solid color-mix(in srgb,var(--c) 65%,transparent);
+  background:linear-gradient(150deg,color-mix(in srgb,var(--c) 38%,#04100a),color-mix(in srgb,var(--c) 9%,#030c07) 75%);
+  box-shadow:var(--shadow),0 0 22px color-mix(in srgb,var(--c) 18%,transparent),inset 0 1px 0 rgba(255,255,255,.14);
+  display:flex;gap:14px;align-items:flex-start;transition:transform .25s;
+}
+.stat{cursor:pointer}
+.stat:hover{transform:translateY(-5px)}
+.tx tbody tr[data-id]{cursor:pointer}
+.btn.danger{color:var(--red);border-color:var(--red);margin-right:auto}
+.field select{display:block;width:100%;margin-top:5px;padding:11px 14px;font-size:16px;border-radius:12px;border:1px solid var(--line);background:#020c06;color:var(--text)}
+.stat .ico{font-size:28px;width:54px;height:54px;border-radius:16px;display:grid;place-items:center;flex:none;color:#fff;background:linear-gradient(160deg,var(--c),color-mix(in srgb,var(--c) 45%,#000));box-shadow:0 8px 20px -6px var(--c),inset 0 1px 1px rgba(255,255,255,.5)}
+.stat small{display:block;font-size:13px;font-weight:600}
+.stat strong{display:block;font-size:clamp(20px,2.2vw,30px);color:color-mix(in srgb,var(--c) 55%,#fff);white-space:nowrap}
+.stat .trend{font-size:12px;font-weight:700;color:var(--mint)}
+.stat .trend.bad{color:#ff98a2}
+.stat .spark{position:absolute;left:0;bottom:0;width:100%;height:42px;color:var(--c);pointer-events:none}
+.red{--c:#ff2d60}.blue{--c:#149bff}.gold{--c:#f5b300}
+
+/* ========== 7. BUDGET / GOAL / CHART ========== */
+.trio{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:clamp(12px,1.6vw,20px)}
+.budget{display:flex;align-items:center;gap:20px}
+.ring{
+  --p:0;width:148px;height:148px;flex:none;border-radius:50%;display:grid;place-items:center;
+  background:conic-gradient(var(--ring,var(--green)) calc(var(--p)*1%),rgba(45,252,111,.14) 0);
+  box-shadow:0 0 28px rgba(45,252,111,.22);
+}
+.ring div{width:112px;height:112px;border-radius:50%;background:#06170d;display:grid;place-content:center;text-align:center;box-shadow:inset 0 4px 14px rgba(0,0,0,.7)}
+.ring b{font-size:30px}
+.ring small{font-size:11px;color:var(--muted)}
+.nums{flex:1;min-width:0;font-size:13px}
+.nums strong{display:block;font-size:22px;margin-bottom:6px}
+.bar{height:11px;border-radius:20px;background:rgba(255,255,255,.1);overflow:hidden;box-shadow:inset 0 2px 4px rgba(0,0,0,.5)}
+.bar i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#0fc74b,#5dff8f);box-shadow:0 0 12px var(--green);transition:width .9s ease}
+.nums .bar{margin:4px 0 12px}
+.goal-row{display:flex;gap:16px;align-items:center;margin-bottom:18px}
+.goal-row .target{width:92px;flex:none;filter:drop-shadow(0 8px 12px rgba(0,0,0,.6))}
+.goal-row strong{display:block;font-size:28px;color:var(--mint)}
+.progress{display:flex;align-items:center;gap:12px;font-size:13px;font-weight:700}
+.progress .bar{flex:1}
+.date{margin-top:12px;font-size:12px;color:var(--muted)}
+.pill-btn{margin-top:14px;width:100%;padding:9px;border-radius:12px;font-size:13px;font-weight:600;border:1px dashed var(--line-strong);color:var(--mint)}
+.pill-btn:hover{background:rgba(45,252,111,.12)}
+.legend{display:flex;justify-content:flex-end;gap:16px;font-size:12px;margin:-6px 0 10px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:var(--green)}
+.legend span+span::before{background:var(--blue)}
+.chart{display:grid;grid-template-columns:34px 1fr;gap:8px}
+.axis{height:160px;display:flex;flex-direction:column;justify-content:space-between;font-size:11px;color:var(--muted);text-align:right}
+.axis span{line-height:0}
+.plot{display:flex;justify-content:space-around;height:160px;border-bottom:1px solid var(--line-strong);background:repeating-linear-gradient(to bottom,rgba(255,255,255,.08) 0 1px,transparent 1px 53.33px)}
+.month{flex:1;display:flex;justify-content:center;align-items:flex-end;gap:3px;position:relative}
+.col{width:min(38%,20px);border-radius:5px 5px 0 0;background:linear-gradient(180deg,#5dff8f,#08a83c);box-shadow:0 0 10px rgba(45,252,111,.35);transition:height .8s ease,filter .2s}
+.col.exp{background:linear-gradient(180deg,#4cc3ff,#0768c9);box-shadow:0 0 10px rgba(36,168,255,.35)}
+.col:hover{filter:brightness(1.35)}
+.month label{position:absolute;bottom:-22px;font-size:11px}
+.tip{margin-top:30px;text-align:center;font-size:12px;color:var(--muted);min-height:18px}
+
+/* ========== 8. TRANSACTIONS + ACTIONS ========== */
+.bottom{display:grid;grid-template-columns:1.6fr 1fr;gap:clamp(12px,1.6vw,20px);align-items:start}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:var(--muted);font-weight:500;padding:0 8px 10px;border-bottom:1px solid var(--line)}
+td{padding:12px 8px;border-bottom:1px solid rgba(255,255,255,.06)}
+tbody tr:hover{background:rgba(45,252,111,.07)}
+th:last-child,td:last-child{text-align:right}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:10px;background:var(--green);box-shadow:0 0 8px currentColor;color:var(--green)}
+.expense .dot{background:var(--red);color:var(--red)}
+.tag{display:inline-block;padding:2px 12px;border-radius:8px;font-size:12px;font-weight:600;border:1px solid var(--green-2);background:rgba(16,201,78,.22);color:var(--mint)}
+.expense .tag{border-color:var(--red);background:rgba(255,77,94,.18);color:#ffb3bb}
+.amt{font-weight:700;color:var(--green);white-space:nowrap}
+.expense .amt{color:var(--red)}
+.empty{text-align:center!important;color:var(--muted);padding:24px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.action{
+  --c:var(--green-2);display:flex;align-items:center;justify-content:center;gap:12px;min-height:72px;padding:12px;border-radius:16px;font-size:14px;font-weight:600;
+  border:1px solid color-mix(in srgb,var(--c) 70%,transparent);
+  background:linear-gradient(160deg,color-mix(in srgb,var(--c) 36%,#04100a),color-mix(in srgb,var(--c) 10%,#030c07));
+  box-shadow:0 10px 22px -14px var(--c),inset 0 1px 0 rgba(255,255,255,.14);transition:.2s;
+}
+.action svg{font-size:20px;width:36px;height:36px;padding:8px;border-radius:50%;background:var(--c);color:#fff}
+.action:hover{transform:translateY(-3px);box-shadow:0 14px 28px -10px var(--c)}
+.action:active{transform:scale(.97)}
+
+/* ========== 9. MODAL + TOAST ========== */
+dialog{margin:auto;width:min(430px,calc(100vw - 24px));max-height:88vh;overflow:auto;color:var(--text);padding:22px;border-radius:22px;border:1px solid var(--line-strong);background:linear-gradient(170deg,#0b2b18,#031009);box-shadow:0 30px 80px #000,0 0 40px rgba(45,252,111,.2)}
+dialog::backdrop{background:rgba(0,5,2,.75);backdrop-filter:blur(5px)}
+dialog h3{margin-bottom:16px}
+.field{display:block;margin-bottom:12px;font-size:12px;color:var(--muted)}
+.field input{display:block;width:100%;margin-top:5px;padding:11px 14px;font-size:16px;color:var(--text);color-scheme:dark;border-radius:12px;border:1px solid var(--line);background:#020c06}
+.field input:focus{border-color:var(--green);outline:0;box-shadow:0 0 0 3px rgba(45,252,111,.18)}
+.row{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+.btn{padding:10px 20px;border-radius:12px;font-weight:600;font-size:14px;border:1px solid var(--line)}
+.btn.primary{background:linear-gradient(180deg,#7dffa6,#17d455);color:#032b10;border:0}
+.report td{padding:8px 4px}
+.toast{position:fixed;left:50%;bottom:24px;z-index:50;transform:translate(-50%,160%);opacity:0;padding:12px 22px;border-radius:14px;font-size:13px;font-weight:600;background:#0c3a1f;border:1px solid var(--green);box-shadow:var(--shadow);transition:.35s;max-width:90vw;text-align:center}
+.toast.show{transform:translate(-50%,0);opacity:1}
+
+.go-back{justify-self:center;margin:10px 0 24px;padding:14px 38px;border-radius:50px;font-weight:700;color:#1d1606;background:linear-gradient(180deg,#ffeaa6,#d9a633);box-shadow:0 5px 0 #8a6518,0 12px 28px rgba(217,166,51,.35);transition:.15s}
+.go-back:active{transform:translateY(4px);box-shadow:0 1px 0 #8a6518}
+
+/* ========== 10. RESPONSIVE ========== */
+@media (max-width:1100px){
+  .trio{grid-template-columns:1fr 1fr}
+  .trio .flow{grid-column:1/-1}
+  .bottom{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:760px){
+  .topbar{grid-template-columns:auto 1fr auto;gap:10px}
+  .search{grid-column:1/-1;order:5;height:44px}
+  .trio{grid-template-columns:1fr}
+  .slogan{display:none}
+}
+@media (max-width:520px){
+  .brand small{display:none}
+  .brand b{font-size:15px}
+  .brand .logo{font-size:28px}
+  .icon-btn{width:40px;height:40px}
+  .top-actions{gap:8px}
+  .banner{min-height:150px;gap:10px}
+  .stat{flex-direction:column;gap:10px;padding:14px 12px 40px}
+  .stat .ico{width:42px;height:42px;font-size:22px;border-radius:12px}
+  .budget{gap:14px}
+  .ring{width:128px;height:128px}
+  .ring div{width:96px;height:96px}
+  .panel{padding:14px}
+  .tx thead{display:none}
+  .tx tbody tr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 4px;border-bottom:1px solid rgba(255,255,255,.08)}
+  .tx td{padding:0;border:0}
+  .tx td:nth-child(1){grid-area:2/1;font-size:11px;color:var(--muted)}
+  .tx td:nth-child(2){grid-area:1/1;font-weight:600}
+  .tx td:nth-child(3){grid-area:2/2;text-align:right}
+  .tx td:nth-child(4){grid-area:1/2}
+  .tx td.empty{grid-area:1/1/2/-1}
+  .actions{gap:10px}
+  .action{flex-direction:column;gap:8px;font-size:12px;min-height:92px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{.topbar,.drawer,.overlay,.quick,.go-back,.toast,.pill-btn{display:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ICONS -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="i-logo" viewBox="0 0 24 24"><path d="M4 21v-5M10 21v-8M16 21v-6M21 21V11M3 11l6-5 4 3 7-6M15 3h5v5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 8 2 8H4s2-2 2-8M10 21h4"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8M5 10v11h5v-6h4v6h5V10"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 21v-7M12 21V9M19 21V3"/></symbol>
+  <symbol id="i-tools" viewBox="0 0 24 24"><path d="M14 7a4 4 0 0 1 6-4l-3 3 1 3 3-1a4 4 0 0 1-6 4l-7 8-3-3 9-7M4 4l5 5"/></symbol>
+  <symbol id="i-money" viewBox="0 0 24 24"><path d="M9 3h6l-2 4h-2zM11 7C6 9 4 13 4 16c0 4 3 5 8 5s8-1 8-5c0-3-2-7-7-9M14 11.5c-2-1-4 0-4 1s1 1.500 2 2 2 1 2 2-2 2-4 1M12 10v9"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 13l1 3h6l1-3a7 7 0 0 0-4-13"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 3H4v18h6M15 8l5 4-5 4M20 12H9"/></symbol>
+  <symbol id="i-crown" viewBox="0 0 24 24"><path d="m3 8 4 4 5-7 5 7 4-4-2 11H5z"/></symbol>
+  <symbol id="i-bot" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="12" rx="5"/><path d="M12 7V3M9 12v1M15 12v1M9 16h6M2 12v3M22 12v3"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h3"/></symbol>
+  <symbol id="i-cup" viewBox="0 0 24 24"><path d="M7 3h10v6a5 5 0 0 1-10 0zM7 5H3c0 4 2 5 4 5M17 5h4c0 4-2 5-4 5M12 14v4M8 21h8M10 18h4"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M17 7V4L4 6.500V20h17V7H4M16 13.500h.01"/></symbol>
+  <symbol id="i-pie" viewBox="0 0 24 24"><path d="M11 3a9 9 0 1 0 10 10H11zM15 2a8 8 0 0 1 7 7h-7z"/></symbol>
+  <symbol id="i-goal" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h15l-4-4M20 16H5l4 4"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 10-13h-7z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12M7 11l5 5 5-5M4 21h16"/></symbol>
+</svg>
+
+<header class="topbar">
+  <button class="icon-btn dots" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><svg class="i"><use href="#i-dots"/></svg></button>
+  <a class="brand" href="index.html">
+    <svg class="i logo"><use href="#i-logo"/></svg>
+    <span><b>Business <span>Idea</span></b><small>Plan • Analyze • Grow</small></span>
+  </a>
+  <label class="search">
+    <svg class="i"><use href="#i-search"/></svg>
+    <input id="search" type="search" placeholder="Search anything..." aria-label="Search transactions">
+  </label>
+  <div class="top-actions">
+    <button class="icon-btn" data-pop="notePop" aria-label="Notifications"><svg class="i"><use href="#i-bell"/></svg><span class="badge" id="badge">3</span></button>
+    <button class="icon-btn" data-pop="setPop" aria-label="Settings"><svg class="i"><use href="#i-gear"/></svg></button>
+  </div>
+</header>
+
+<div class="pop" id="notePop" hidden>
+  <h4>Notifications</h4>
+  <p id="noteBudget"></p>
+  <p id="noteGoal"></p>
+  <p>📄 Your monthly report is ready to download.</p>
+</div>
+<div class="pop" id="setPop" hidden>
+  <h4>Settings</h4>
+  <button id="editBudget">Change budget limit</button>
+  <button id="editGoalSet">Edit financial goal</button>
+  <button id="resetData">সব হিসাব মুছুন</button>
+</div>
+
+<!-- DRAWER -->
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer" aria-label="Main menu">
+  <button class="icon-btn close" id="closeBtn" aria-label="Close menu"><svg class="i"><use href="#i-x"/></svg></button>
+  <div class="profile">
+    <!-- প্রোফাইলের তথ্য নিচের JavaScript থেকে অটোমেটিক বসে -->
+    <div class="avatar"><span id="pInitials"></span><img id="pPhoto" alt="" hidden></div>
+    <h3 id="pName"></h3>
+    <p class="info" id="pEmail"></p>
+    <p class="info" id="pPhone"></p>
+    <p class="info" id="pAddress"></p>
+    <span class="member"><svg class="i"><use href="#i-crown"/></svg><span id="pRole"></span></span>
+    <button class="edit-profile" id="editProfile">প্রোফাইল এডিট করুন</button>
+  </div>
+  <nav class="nav">
+    <a href="index.html"><svg class="i"><use href="#i-home"/></svg>Home</a>
+    <a href="analytics.html"><svg class="i"><use href="#i-chart"/></svg>Analytics</a>
+    <a href="tools.html"><svg class="i"><use href="#i-tools"/></svg>Tools</a>
+    <a href="financial.html" class="active" aria-current="page"><svg class="i"><use href="#i-money"/></svg>Financial</a>
+    <a href="profile.html"><svg class="i"><use href="#i-user"/></svg>Profile</a>
+    <a href="business-ideas.html"><svg class="i"><use href="#i-bulb"/></svg>Business Ideas</a>
+  </nav>
+  <div class="ai">
+    <svg class="i bot"><use href="#i-bot"/></svg>
+    <div><b>AI Promotion</b><small>Get Smart Tools!</small><a href="exploreai.html">Explore AI <svg class="i"><use href="#i-arrow"/></svg></a></div>
+  </div>
+  <button class="logout" id="logout"><svg class="i"><use href="#i-logout"/></svg>Logout</button>
+</aside>
+
+<main>
+  <section class="banner">
+    <svg class="art" viewBox="0 0 220 170" aria-hidden="true">
+      <defs>
+        <radialGradient id="bag" cx=".35" cy=".35" r=".8"><stop offset="0" stop-color="#5dff8f"/><stop offset=".55" stop-color="#11a847"/><stop offset="1" stop-color="#044a1f"/></radialGradient>
+        <linearGradient id="coin" x1="0" x2="1"><stop offset="0" stop-color="#b87900"/><stop offset=".4" stop-color="#ffe878"/><stop offset="1" stop-color="#c98a00"/></linearGradient>
+      </defs>
+      <path d="M92 74 160 34l-8-12 52-10-14 50-8-13-78 45z" fill="#2dfc6f" opacity=".9"/>
+      <path d="M45 45 33 16q14 8 27-2 12 10 28 2L76 45c30 18 46 50 41 80q-6 34-57 34T3 125c-5-30 13-62 42-80z" fill="url(#bag)"/>
+      <rect x="42" y="42" width="38" height="11" rx="5" fill="#ffc928"/>
+      <text x="60" y="126" text-anchor="middle" font-size="60" font-weight="800" fill="#eafff0" font-family="Poppins,sans-serif">$</text>
+      <g fill="url(#coin)" stroke="#8a5a00">
+        <g id="c"><rect x="112" y="142" width="46" height="13" rx="6"/></g>
+        <use href="#c" y="-13"/><use href="#c" y="-26"/>
+        <use href="#c" x="50"/><use href="#c" x="50" y="-13"/><use href="#c" x="50" y="-26"/><use href="#c" x="50" y="-39"/><use href="#c" x="50" y="-52"/><use href="#c" x="50" y="-65"/>
+      </g>
+    </svg>
+    <div class="copy">
+      <h1>Financial <span>Management</span></h1>
+      <p>Control your money, plan for the future, and grow your business.</p>
+    </div>
+    <div class="slogan">Smart Finance<br>for <em>Bigger Success!</em></div>
+  </section>
+
+  <section class="stats" aria-label="This month summary">
+    <article class="stat" data-card="income" role="button" tabindex="0">
+      <span class="ico"><svg class="i"><use href="#i-logo"/></svg></span>
+      <div><small>Total Income</small><strong id="sIncome"></strong><span class="trend" id="tIncome"></span></div>
+      <svg class="spark" viewBox="0 0 300 42" preserveAspectRatio="none"><path d="M0 34C40 30 55 8 100 14s60 26 100 18 60-8 100 2" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>
+    </article>
+    <article class="stat red" data-card="expense" role="button" tabindex="0">
+      <span class="ico"><svg class="i"><use href="#i-card"/></svg></span>
+      <div><small>Total Expenses</small><strong id="sExpense"></strong><span class="trend" id="tExpense"></span></div>
+      <svg class="spark" viewBox="0 0 300 42" preserveAspectRatio="none"><path d="M0 30C30 8 55 6 90 24s55-6 100 2 70 16 110 2" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>
+    </article>
+    <article class="stat blue" data-card="profit" role="button" tabindex="0">
+      <span class="ico"><svg class="i"><use href="#i-cup"/></svg></span>
+      <div><small>Net Profit</small><strong id="sProfit"></strong><span class="trend" id="tProfit"></span></div>
+      <svg class="spark" viewBox="0 0 300 42" preserveAspectRatio="none"><path d="M0 36C50 10 70 26 120 28s60-20 100-8 50 14 80-6" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>
+    </article>
+    <article class="stat gold" data-card="balance" role="button" tabindex="0">
+      <span class="ico"><svg class="i"><use href="#i-wallet"/></svg></span>
+      <div><small>Available Balance</small><strong id="sBalance"></strong><span class="trend" id="tBalance">Tap to set</span></div>
+      <svg class="spark" viewBox="0 0 300 42" preserveAspectRatio="none"><path d="M0 34C40 16 80 36 130 30s60-6 90-4 50-8 80-22" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>
+    </article>
+  </section>
+
+  <section class="trio">
+    <article class="panel">
+      <div class="head"><h2><svg class="i"><use href="#i-pie"/></svg>Budget Progress</h2><button class="link" id="budgetDetails">Edit <svg class="i"><use href="#i-arrow"/></svg></button></div>
+      <div class="budget">
+        <div class="ring" id="ring"><div><b id="bPct"></b><small>Budget Used</small></div></div>
+        <div class="nums">
+          Budget Limit<strong id="bLimit"></strong>
+          <div class="bar"><i id="bBar"></i></div>
+          Spent<strong id="bSpent"></strong>
+          <span id="bLeft"></span>
+        </div>
+      </div>
+    </article>
+
+    <article class="panel">
+      <div class="head"><h2><svg class="i"><use href="#i-goal"/></svg>Financial Goal</h2><button class="link" id="editGoal">Set Goal <svg class="i"><use href="#i-arrow"/></svg></button></div>
+      <div class="goal-row">
+        <svg class="target" viewBox="0 0 100 100" aria-hidden="true"><circle cx="46" cy="54" r="42" fill="#e5283c"/><circle cx="46" cy="54" r="32" fill="#fff"/><circle cx="46" cy="54" r="22" fill="#e5283c"/><circle cx="46" cy="54" r="12" fill="#fff"/><circle cx="46" cy="54" r="5" fill="#e5283c"/><path d="M46 54 82 18" stroke="#cfe3ee" stroke-width="5"/><path d="M76 24V10l10-8 2 12 11 2-9 10z" fill="#4cc3ff"/></svg>
+        <div><span id="gName"></span><strong id="gTarget"></strong></div>
+      </div>
+      <div class="progress"><div class="bar"><i id="gBar"></i></div><span id="gPct"></span></div>
+      <p class="date" id="gDate"></p>
+      <button class="pill-btn" id="addSaving">+ Add Saving</button>
+    </article>
+
+    <article class="panel flow">
+      <div class="head"><h2><svg class="i"><use href="#i-swap"/></svg>Cash Flow Overview</h2></div>
+      <div class="legend"><span>Income</span><span>Expenses</span></div>
+      <div class="chart"><div class="axis" id="axis"></div><div class="plot" id="plot"></div></div>
+      <p class="tip" id="tip">Tap a month to see details</p>
+    </article>
+  </section>
+
+  <section class="bottom">
+    <article class="panel">
+      <div class="head"><h2><svg class="i"><use href="#i-swap"/></svg>Recent Transactions</h2><button class="link" id="viewAll">View All <svg class="i"><use href="#i-arrow"/></svg></button></div>
+      <table class="tx">
+        <thead><tr><th>Date</th><th>Description</th><th>Type</th><th>Amount</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </article>
+
+    <article class="panel quick">
+      <div class="head"><h2><svg class="i"><use href="#i-bolt"/></svg>Quick Actions</h2></div>
+      <div class="actions">
+        <button class="action" id="addIncome"><svg class="i"><use href="#i-plus"/></svg>Add Income</button>
+        <button class="action" id="addExpense" style="--c:#e5383f"><svg class="i"><use href="#i-minus"/></svg>Add Expense</button>
+        <button class="action" id="viewReport" style="--c:#1287e8"><svg class="i"><use href="#i-chart"/></svg>View Reports</button>
+        <button class="action" id="download" style="--c:#d69a00"><svg class="i"><use href="#i-down"/></svg>Download Report</button>
+      </div>
+    </article>
+  </section>
+  <a class="go-back" href="index.html">← Go Back</a>
+</main>
+
+<dialog id="modal">
+  <form method="dialog" id="form">
+    <h3 id="mTitle"></h3>
+    <div id="mBody"></div>
+    <div class="row">
+      <button type="button" class="btn danger" id="mDelete" hidden>Delete</button>
+      <button type="button" class="btn" id="mCancel">Close</button>
+      <button class="btn primary" id="mSave">Save</button>
+    </div>
+  </form>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const CURRENCY = "৳";          // ডলার চাইলে "$" লিখুন
+const PROFILE_KEY = "bi_profile";   // profile.html-ও এই নামেই সেভ করবে
+const $ = id => document.getElementById(id);
+
+/* ---------- profile ---------- */
+function readProfile(){
+  try { return JSON.parse(localStorage.getItem(PROFILE_KEY)) || {}; } catch(e) { return {}; }
+}
+let profile = readProfile();
+// প্রত্যেক গ্রাহকের হিসাব আলাদা থাকে (প্রোফাইলে id থাকলে)
+const dataKey = () => "bi_financial_v1" + (profile.id ? ":" + profile.id : "");
+
+function renderProfile(){
+  const name = (profile.name || "").trim() || "Guest User";
+  $("pName").textContent = name;
+  $("pRole").textContent = profile.role || "Business Member";
+  ["Email","Phone","Address"].forEach(f => {
+    const v = profile[f.toLowerCase()] || "";
+    $("p" + f).textContent = v;
+    $("p" + f).hidden = !v;
+  });
+  $("pInitials").textContent = name.split(/\s+/).slice(0, 2).map(w => Array.from(w)[0]).join("").toUpperCase();
+  const img = $("pPhoto");
+  img.onerror = () => img.hidden = true;
+  img.alt = name;
+  img.hidden = !profile.photo;
+  if (profile.photo) img.src = profile.photo; else img.removeAttribute("src");
+}
+
+/* ---------- date helpers ---------- */
+const pad = n => String(n).padStart(2, "0");
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const today = new Date();
+const daysAgo = n => { const d = new Date(today); d.setDate(d.getDate() - n); return iso(d); };
+const monthKey = offset => iso(new Date(today.getFullYear(), today.getMonth() - offset, 1)).slice(0, 7);
+const lastSix = () => [5,4,3,2,1,0].map(monthKey);
+const niceDate = s => new Date(s + "T00:00").toLocaleDateString("en-US", {month:"short", day:"numeric", year:"numeric"});
+const money = n => (n < 0 ? "-" : "") + CURRENCY + Math.abs(n).toLocaleString("en-US");
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+
+/* ---------- data ---------- */
+// সব হিসাব শুধু লেনদেনের তালিকা (tx) থেকে বের হয়, আলাদা করে কোনো মোট সংখ্যা রাখা হয় না
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const round = n => Math.round(n * 100) / 100;
+const blank = () => ({
+  opening:0, budget:0,
+  goal:{name:"My Goal", target:0, saved:0, date:`${today.getFullYear() + 1}-12-31`},
+  tx:[]
+});
+const oldKey = () => dataKey().replace("_v1", "_old");
+const storeKey = () => dataKey().replace("_v1", "_v2");
+// আগের ভার্সনে আপনার নিজের যোগ করা লেনদেন রেখে দেয়, ডেমো ডেটা বাদ দেয়
+function migrate(){
+  const old = JSON.parse(localStorage.getItem(dataKey()));
+  const d = blank();
+  if (!old) return d;
+  const demoTx = ["Product Sale|income|2000", "Raw Materials|expense|1200", "Service Fee|expense|500"];
+  (old.tx || []).forEach(t => {
+    const i = demoTx.indexOf(`${t.desc}|${t.type}|${t.amount}`);
+    if (i > -1) demoTx.splice(i, 1);
+    else d.tx.push({...t, id:newId()});
+  });
+  if (old.budget && old.budget !== 12000) d.budget = old.budget;
+  if (old.goal && !(old.goal.name === "Save for New Office" && old.goal.saved === 6500)) d.goal = old.goal;
+  return d;
+}
+function loadData(){
+  try { return JSON.parse(localStorage.getItem(storeKey())) || migrate(); } catch(e) { return blank(); }
+}
+let data = loadData();
+function save(){
+  try { localStorage.setItem(storeKey(), JSON.stringify(data)); }
+  catch(e) { setTimeout(() => toast("এই ব্রাউজারে ডেটা সেভ হচ্ছে না"), 100); }
+}
+const total = (list, type) => round(list.reduce((s, t) => t.type === type ? s + t.amount : s, 0));
+const month = k => {
+  const list = data.tx.filter(t => t.date.slice(0, 7) === k);
+  return {inc:total(list, "income"), exp:total(list, "expense")};
+};
+const net = () => total(data.tx, "income") - total(data.tx, "expense");
+const balance = () => round(data.opening + net());
+let showAll = false;
+
+/* ---------- render ---------- */
+function trend(el, now, before, lowerIsBetter){
+  el.classList.remove("bad");
+  if (before <= 0) { el.textContent = "This month"; return; }
+  const p = Math.round((now - before) / before * 100);
+  el.textContent = `${p >= 0 ? "↑" : "↓"} ${Math.abs(p)}% vs last month`;
+  el.classList.toggle("bad", lowerIsBetter ? p > 0 : p < 0);
+}
+// কার্ডের নিচের রেখা গত ৬ মাসের আসল হিসাব থেকে আঁকা হয়
+function spark(card, values){
+  const lo = Math.min(...values, 0), range = Math.max(...values, 0) - lo || 1;
+  const d = values.map((v, i) => `${i ? "L" : "M"}${i * 60} ${(38 - (v - lo) / range * 32).toFixed(1)}`).join(" ");
+  document.querySelector(`[data-card="${card}"] .spark path`).setAttribute("d", d);
+}
+function render(){
+  const cur = month(monthKey(0)), prev = month(monthKey(1));
+  $("sIncome").textContent = money(cur.inc);
+  $("sExpense").textContent = money(cur.exp);
+  $("sProfit").textContent = money(round(cur.inc - cur.exp));
+  $("sBalance").textContent = money(balance());
+  $("tBalance").textContent = data.tx.length || data.opening ? "Ready to use" : "Tap to set";
+  trend($("tIncome"), cur.inc, prev.inc);
+  trend($("tExpense"), cur.exp, prev.exp, true);
+  trend($("tProfit"), cur.inc - cur.exp, prev.inc - prev.exp);
+  if (prev.inc - prev.exp <= 0) trend($("tProfit"), 0, 0);
+
+  const months = lastSix().map(month);
+  spark("income", months.map(m => m.inc));
+  spark("expense", months.map(m => m.exp));
+  spark("profit", months.map(m => m.inc - m.exp));
+  // প্রতি মাস শেষের ব্যালেন্স
+  spark("balance", lastSix().map(k => data.opening +
+    total(data.tx.filter(t => t.date.slice(0, 7) <= k), "income") -
+    total(data.tx.filter(t => t.date.slice(0, 7) <= k), "expense")));
+
+  // budget
+  const used = data.budget ? Math.round(cur.exp / data.budget * 100) : 0;
+  $("bPct").textContent = used + "%";
+  $("ring").style.setProperty("--p", Math.min(used, 100));
+  $("ring").style.setProperty("--ring", used > 90 ? "var(--red)" : "var(--green)");
+  $("bBar").style.width = Math.min(used, 100) + "%";
+  $("bLimit").textContent = data.budget ? money(data.budget) : "Not set";
+  $("bSpent").textContent = money(cur.exp);
+  const left = round(data.budget - cur.exp);
+  $("bLeft").textContent = !data.budget ? "Tap Edit to set a budget" : left >= 0 ? `${money(left)} remaining` : `${money(-left)} over budget`;
+
+  // goal
+  const g = data.goal, done = g.target ? Math.min(Math.round(g.saved / g.target * 100), 100) : 0;
+  $("gName").textContent = g.name;
+  $("gTarget").textContent = g.target ? money(g.target) : "Not set";
+  $("gBar").style.width = done + "%";
+  $("gPct").textContent = done + "%";
+  $("gDate").textContent = `Saved ${money(g.saved)} • Target Date: ${niceDate(g.date)}`;
+  $("noteBudget").textContent = data.budget ? `📊 You have used ${used}% of this month's budget.` : "📊 Set a monthly budget to track spending.";
+  $("noteGoal").textContent = g.target ? `🎯 Your goal "${g.name}" is ${done}% complete.` : "🎯 Set a financial goal.";
+
+  renderChart();
+  renderRows();
+}
+function renderChart(){
+  const keys = lastSix();
+  const peak = Math.max(...keys.flatMap(k => [month(k).inc, month(k).exp]), 1);
+  const max = Math.ceil(peak / 3000) * 3000;
+  const short = n => n >= 1000 ? +(n / 1000).toFixed(1) + "K" : Math.round(n);
+  $("axis").innerHTML = [3,2,1,0].map(i => `<span>${short(max * i / 3)}</span>`).join("");
+  $("plot").innerHTML = keys.map(k => {
+    const m = month(k), name = new Date(k + "-01T00:00").toLocaleString("en-US", {month:"short"});
+    const info = `${name}: Income ${money(m.inc)} | Expenses ${money(m.exp)}`;
+    return `<div class="month" data-info="${esc(info)}" title="${esc(info)}">
+      <div class="col" style="height:${m.inc / max * 100}%"></div>
+      <div class="col exp" style="height:${m.exp / max * 100}%"></div>
+      <label>${name}</label></div>`;
+  }).join("");
+}
+function renderRows(){
+  const q = $("search").value.trim().toLowerCase();
+  let list = [...data.tx].sort((a, b) => b.date.localeCompare(a.date));
+  if (q) list = list.filter(t => `${t.desc} ${t.type} ${t.amount} ${niceDate(t.date)}`.toLowerCase().includes(q));
+  else if (!showAll) list = list.slice(0, 4);
+  $("rows").innerHTML = list.map(t => {
+    const inc = t.type === "income";
+    return `<tr class="${inc ? "" : "expense"}" data-id="${esc(t.id)}">
+      <td><span class="dot"></span>${niceDate(t.date)}</td>
+      <td>${esc(t.desc)}</td>
+      <td><span class="tag">${inc ? "Income" : "Expense"}</span></td>
+      <td class="amt">${inc ? "+" : "-"}${money(t.amount)}</td></tr>`;
+  }).join("") || `<tr><td class="empty" colspan="4">No transactions found</td></tr>`;
+}
+
+/* ---------- modal ---------- */
+let onSave = null;
+function openModal(title, html, handler, onDelete){
+  closeAll();
+  $("mTitle").textContent = title;
+  $("mBody").innerHTML = html;
+  $("mSave").hidden = !handler;
+  $("mDelete").hidden = !onDelete;
+  $("mDelete").onclick = () => { onDelete(); save(); render(); $("modal").close(); };
+  onSave = handler;
+  $("modal").showModal();
+}
+const field = (label, name, type, value = "", extra = "") =>
+  `<label class="field">${label}<input name="${name}" type="${type}" value="${esc(value)}" ${extra} required></label>`;
+// বাংলা সংখ্যা (১২৩) এবং কমা দিলেও চলবে
+const amountField = (label, name, value = "") => field(label, name, "text", value, 'inputmode="decimal" autocomplete="off"');
+const toNumber = v => {
+  const s = String(v).replace(/[০-৯]/g, c => "০১২৩৪৫৬৭৮৯".indexOf(c)).replace(/[,\s৳$]/g, "");
+  return /^-?\d+(\.\d+)?$|^-?\.\d+$/.test(s) ? round(Number(s)) : NaN;
+};
+function valid(n, min = 0.01){
+  if (n >= min) return true;
+  toast("সঠিক টাকার পরিমাণ লিখুন");
+  return false;
+}
+$("form").addEventListener("submit", e => {
+  e.preventDefault();
+  if (onSave) {
+    if (onSave(Object.fromEntries(new FormData(e.target))) === false) return;
+    save(); render();
+  }
+  setTimeout(() => $("modal").close());
+});
+$("mCancel").onclick = () => $("modal").close();
+
+function txForm(type, old){
+  const label = type === "income" ? "Income" : "Expense";
+  openModal((old ? "Edit " : "Add ") + label,
+    field("Description", "desc", "text", old ? old.desc : label, 'maxlength="50" pattern=".*\\S.*"') +
+    amountField(`Amount (${CURRENCY})`, "amount", old ? old.amount : "") +
+    field("Date", "date", "date", old ? old.date : iso(today), `max="${iso(today)}"`),
+    v => {
+      const amount = toNumber(v.amount);
+      if (!valid(amount)) return false;
+      const t = {id:old ? old.id : newId(), date:v.date, desc:v.desc.trim(), type, amount};
+      if (old) data.tx[data.tx.indexOf(old)] = t; else data.tx.push(t);
+      toast(label + (old ? " updated ✓" : " added successfully ✓"));
+    },
+    old && (() => { data.tx.splice(data.tx.indexOf(old), 1); toast("Deleted ✓"); }));
+}
+const addTx = type => txForm(type);
+function editBalance(){
+  openModal("Available Balance", amountField(`এখন হাতে/অ্যাকাউন্টে আছে (${CURRENCY})`, "balance", balance()),
+    v => {
+      const n = toNumber(v.balance);
+      if (!valid(n, -Infinity)) return false;
+      data.opening = round(n - net());
+      toast("Balance updated ✓");
+    });
+}
+function editBudget(){
+  openModal("Monthly Budget", amountField(`Budget limit (${CURRENCY})`, "budget", data.budget || ""),
+    v => {
+      const n = toNumber(v.budget);
+      if (!valid(n)) return false;
+      data.budget = n; toast("Budget updated ✓");
+    });
+}
+function editGoal(){
+  const g = data.goal;
+  openModal("Set Financial Goal",
+    field("Goal name", "name", "text", g.name, 'maxlength="40"') +
+    amountField(`Target (${CURRENCY})`, "target", g.target || "") +
+    amountField(`Already saved (${CURRENCY})`, "saved", g.saved) +
+    field("Target date", "date", "date", g.date),
+    v => {
+      const target = toNumber(v.target), saved = toNumber(v.saved);
+      if (!valid(target) || !valid(saved, 0)) return false;
+      data.goal = {name:v.name, target, saved, date:v.date}; toast("Goal saved 🎯");
+    });
+}
+$("addIncome").onclick = () => addTx("income");
+$("addExpense").onclick = () => addTx("expense");
+$("budgetDetails").onclick = $("editBudget").onclick = e => { e.stopPropagation(); editBudget(); };
+$("editGoal").onclick = $("editGoalSet").onclick = e => { e.stopPropagation(); editGoal(); };
+$("addSaving").onclick = () => openModal("Add Saving",
+  amountField(`Amount (${CURRENCY})`, "amount"),
+  v => {
+    const n = toNumber(v.amount);
+    if (!valid(n)) return false;
+    data.goal.saved = round(data.goal.saved + n); toast("Saving added ✓");
+  });
+// লেনদেনে চাপ দিলে এডিট বা ডিলিট
+$("rows").onclick = e => {
+  const row = e.target.closest("tr[data-id]");
+  const t = row && data.tx.find(x => x.id === row.dataset.id);
+  if (t) txForm(t.type, t);
+};
+// উপরের ৪টি কার্ডে চাপ দিলে কাজ হবে
+const cardActions = {income:() => addTx("income"), expense:() => addTx("expense"), profit:() => $("viewReport").click(), balance:editBalance};
+document.querySelectorAll("[data-card]").forEach(c => {
+  c.onclick = cardActions[c.dataset.card];
+  c.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); c.click(); } };
+});
+
+$("viewReport").onclick = () => {
+  const rows = lastSix().map(k => {
+    const m = month(k);
+    return `<tr><td>${k}</td><td>${money(m.inc)}</td><td>${money(m.exp)}</td><td>${money(m.inc - m.exp)}</td></tr>`;
+  }).join("");
+  openModal("6-Month Report",
+    `<div style="overflow-x:auto"><table class="report" style="display:table"><tbody>
+     <tr><td><b>Month</b></td><td><b>Income</b></td><td><b>Expense</b></td><td><b>Profit</b></td></tr>${rows}</tbody></table></div>`);
+};
+$("download").onclick = () => {
+  const cell = v => {
+    let s = String(v);
+    if (typeof v === "string" && /^[=+\-@]/.test(s)) s = "'" + s;
+    return `"${s.replace(/"/g, '""')}"`;
+  };
+  const rows = [["Month","Income","Expenses","Profit"],
+    ...lastSix().map(k => [k, month(k).inc, month(k).exp, month(k).inc - month(k).exp]),
+    [], ["Date","Description","Type","Amount"],
+    ...data.tx.map(t => [t.date, t.desc, t.type, t.amount])];
+  const blob = new Blob(["\ufeff" + rows.map(r => r.map(cell).join(",")).join("\r\n")], {type:"text/csv;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `financial-report-${iso(today)}.csv`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast("Report downloaded ✓");
+};
+
+/* ---------- profile edit + auto update ---------- */
+// ছবি ছোট করে নেওয়া হয়, যাতে ব্রাউজারে সেভ করা যায়
+function shrink(file){
+  return new Promise((resolve, reject) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const size = Math.min(img.width, img.height), c = document.createElement("canvas");
+      c.width = c.height = 256;
+      c.getContext("2d").drawImage(img, (img.width - size) / 2, (img.height - size) / 2, size, size, 0, 0, 256, 256);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL("image/jpeg", .85));
+    };
+    img.onerror = reject;
+    img.src = url;
+  });
+}
+$("editProfile").onclick = () => {
+  const optional = (label, name, type) =>
+    `<label class="field">${label}<input name="${name}" type="${type}" value="${esc(profile[name] || "")}"></label>`;
+  openModal("My Profile",
+    `<label class="field">ছবি<input name="file" type="file" accept="image/*"></label>` +
+    field("নাম", "name", "text", profile.name || "", 'maxlength="40"') +
+    optional("Email", "email", "email") +
+    optional("Phone", "phone", "tel") +
+    optional("ঠিকানা", "address", "text"),
+    () => {});
+  onSave = null;
+  profileMode = true;
+};
+let profileMode = false;
+$("modal").addEventListener("close", () => profileMode = false);
+$("form").addEventListener("submit", async e => {
+  if (!profileMode) return;
+  const form = new FormData(e.target), file = form.get("file");
+  const next = {...profile};
+  ["name","email","phone","address"].forEach(f => next[f] = form.get(f).trim());
+  try {
+    if (file && file.size) next.photo = await shrink(file);
+    localStorage.setItem(PROFILE_KEY, JSON.stringify(next));
+    profile = next;
+    renderProfile();
+    toast("Profile updated ✓");
+  } catch(err) { toast("প্রোফাইল সেভ করা যায়নি, অন্য ছবি দিয়ে চেষ্টা করুন"); }
+});
+
+// অন্য পেজে প্রোফাইল বদলালে এখানে নিজে থেকেই আপডেট হবে
+function refreshProfile(){
+  profile = readProfile();
+  data = loadData();
+  renderProfile();
+  render();
+}
+window.addEventListener("storage", refreshProfile);
+window.addEventListener("pageshow", refreshProfile);
+
+/* ---------- menu, popups, search ---------- */
+function drawer(open){
+  $("drawer").classList.toggle("open", open);
+  $("overlay").classList.toggle("open", open);
+  document.body.classList.toggle("lock", open);
+  $("menuBtn").setAttribute("aria-expanded", open);
+}
+function closeAll(){ drawer(false); document.querySelectorAll(".pop").forEach(p => p.hidden = true); }
+$("menuBtn").onclick = () => { closeAll(); drawer(true); setTimeout(() => $("closeBtn").focus(), 50); };
+$("closeBtn").onclick = () => { drawer(false); $("menuBtn").focus(); };
+$("overlay").onclick = () => drawer(false);
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeAll(); });
+document.querySelectorAll("[data-pop]").forEach(btn => btn.onclick = e => {
+  e.stopPropagation();
+  const p = $(btn.dataset.pop), wasHidden = p.hidden;
+  closeAll(); p.hidden = !wasHidden;
+  if (btn.dataset.pop === "notePop") $("badge").hidden = true;
+});
+document.addEventListener("click", e => { if (!e.target.closest(".pop")) document.querySelectorAll(".pop").forEach(p => p.hidden = true); });
+$("search").addEventListener("input", renderRows);
+$("viewAll").onclick = () => {
+  showAll = !showAll;
+  $("viewAll").firstChild.textContent = showAll ? "Show Less " : "View All ";
+  renderRows();
+};
+const showTip = e => { const m = e.target.closest(".month"); if (m) $("tip").textContent = m.dataset.info; };
+$("plot").addEventListener("click", showTip);
+$("plot").addEventListener("mouseover", showTip);
+$("resetData").onclick = e => { e.stopPropagation(); openModal("সব হিসাব মুছবেন?", "<p>লেনদেন, বাজেট ও গোল সব মুছে যাবে।</p>",
+  () => { data = blank(); toast("সব মুছে ফেলা হয়েছে"); }); };
+$("logout").onclick = () => openModal("আপনি কি Logout করতে চান?", "", () => { location.href = "login.html"; });
+
+let timer;
+function toast(msg){
+  $("toast").textContent = msg;
+  $("toast").classList.add("show");
+  clearTimeout(timer);
+  timer = setTimeout(() => $("toast").classList.remove("show"), 2500);
+}
+renderProfile();
+render();
+</script>
+</body>
+</html>
