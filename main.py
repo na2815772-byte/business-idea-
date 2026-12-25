@@ -148,7 +148,7 @@ CRISIS_REPLY = ("আপনি এত কষ্টে আছেন জেনে �
 FIELDS = {"income": (r"আয়|বিক্রি|বিক্রয়|sales|income|revenue", "মাসিক বিক্রি/আয়"),
           "expense": (r"খরচ|ব্যয়|expenses?|cost", "মাসিক খরচ"),
           "capital": (r"পুঁজি|মূলধন|বাজেট|capital|budget", "পুঁজি")}
-FIELD_Q = {k: f"আপনার {FIELDS[k][1]} কত?" for k in FIELDS}
+FIELD_Q = {k: nfc(f"আপনার {FIELDS[k][1]} কত?") for k in FIELDS}
 STOP = set(nfc("আমি আমার আপনি কি কী কেন কিভাবে কীভাবে করব করবো করে করা করতে করি পারি পারেন চাই হবে না এবং the a an is are i my how what why to do of").split())
 
 # ---------------- 2. Language foundation ----------------
@@ -200,8 +200,8 @@ def analyse_language(text):
                 fixed += [w, root]
                 continue
             if len(w) >= 5:
-                close = difflib.get_close_matches(w, list(WORDS) + list(FORMS), 1, 0.88)
-                w = close[0] if close else w
+                near = difflib.get_close_matches(w, list(WORDS) + list(FORMS), 1, 0.88)
+                w = near[0] if near else w
         fixed.append(w)
         if w in FORMS:
             if w.endswith("তে"): tense = "উদ্দেশ্য"
@@ -494,7 +494,7 @@ CAUSES = [(nfc(a), nfc(b), s) for a, b, s in [
     ("ঘুম", "মনোযোগ", 1), ("দুশ্চিন্তা", "মনোযোগ", -1), ("বাকিতে বিক্রি", "বাকি", 1),
     ("মহাকর্ষ", "পতন", 1), ("ঘর্ষণ", "তাপ", 1), ("তাপ", "প্রসারণ", 1), ("ভোল্টেজ", "কারেন্ট", 1)
 ]]
-NODES = {nfc(k): v for k, v in {
+NODES = {nfc(k): nfc(v) for k, v in {
     "দাম": "দাম|মূল্য", "প্রচার": "প্রচার|বিজ্ঞাপন", "সেবার মান": "সেবা|মান", "ক্রেতা": "ক্রেতা|কাস্টমার|গ্রাহক",
     "বিক্রির পরিমাণ": "বিক্রি|সেল", "আয়": "আয়", "খরচ": "খরচ|ব্যয়", "লাভ": "লাভ|মুনাফা",
     "বাকি": "বাকি", "স্টক": "স্টক|মজুদ", "হাতের নগদ": "নগদ|ক্যাশ", "পড়াশোনা": "পড়া|পড়াশোনা",
@@ -723,7 +723,7 @@ def respond(token, conv, question, replying_to=""):
         if changed:
             mix = [("planning", 0.6), ("marketing", 0.4)]
         if found:
-            mix = [("fiombined_1.0)]
+            mix = [("finance", 1.0)]
             parts.append("তথ্যটি মনে রাখলাম: " + ", ".join(f"{FIELDS[k][1]} {v:,.0f}" for k, v in found.items()))
         if found or (intent == "status" or (intent == "diagnose" and any(c == "finance" for c, _ in mix))):
             parts.append(analyse(profile))
@@ -752,12 +752,13 @@ def respond(token, conv, question, replying_to=""):
             asked = [q for _, _, m in rows if m for q in safe_json(m, {}).get("followups", [])]
             ups, next_pending = followups(mix, profile, asked)
 
+    # শেষ সুরক্ষা: কোনো উত্তরই তৈরি না হলে
     if not parts:
-        if not parts:
-    # সব ক্যাটাগরি থেকে সংগৃহীত তথ্য/সারাংশ একত্রিত করা
-    combined_notes = []
-
-    for category_name, items in (categories_data or {}).items():
+        # সব ক্যাটাগরি থেকে সংগৃহীত তথ্য/সারাংশ একত্রিত করা
+categories_data = {}
+parts = []
+combined_notes = []
+for category_name, items in (categories_data or {}).items():
         if not items:
             continue
 
@@ -769,20 +770,18 @@ def respond(token, conv, question, replying_to=""):
         summary = " ; ".join(str(item) for item in list(items)[:3])
         combined_notes.append(f"{category_name}: {summary}")
 
-    if combined_notes:
+if combined_notes:
         parts.append(
             "সরাসরি মিল পাওয়া যায়নি, তবে সংশ্লিষ্ট ক্যাটাগরিগুলোর তথ্য নিচে দেওয়া হলো:\n"
             + "\n".join(combined_notes)
         )
-    else:
+else:
         parts.append("দুঃখিত, এই বিষয়ে কোনো তথ্য পাওয়া যায়নি।")
         parts.append(logical_guess_answer(question, info, verbs, profile))
         synth, synth_qs, synth_mix = synthesize_all_categories(token, question, words, last.get("cats"))
         parts.append(synth)
-        if not mix:
-            mix = synth_mix
-        if not ups:
-            ups = synth_qs
+        mix = mix or synth_mix
+        ups = ups or synth_qs
 
     db("UPDATE users SET profile=? WHERE token=?", (json.dumps(profile, ensure_ascii=False), token))
     answer = "\n\n".join(parts)
@@ -863,15 +862,17 @@ class Handler(BaseHTTPRequestHandler):
         self.do_GET()
 
     def resolve_file(self, rel_path):
+        root = os.path.realpath(BASE_DIR)
         clean = rel_path.lstrip("/")
+        if "\0" in clean or any(part.startswith(".") for part in clean.split("/") if part):
+            return None
         if not clean:
             for fname in HOME_HTML_FILES:
-                candidate = os.path.realpath(os.path.join(BASE_DIR, fname))
-                if candidate.startswith(BASE_DIR + os.sep) and os.path.isfile(candidate):
+                candidate = os.path.realpath(os.path.join(root, fname))
+                if candidate.startswith(root + os.sep) and os.path.isfile(candidate):
                     return candidate
             return None
-        candidate = os.path.realpath(os.path.join(BASE_DIR, clean))
-        root = os.path.realpath(BASE_DIR)
+        candidate = os.path.realpath(os.path.join(root, clean))
         if not (candidate == root or candidate.startswith(root + os.sep)):
             return None
         if os.path.isfile(candidate):
@@ -903,7 +904,8 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(200, self.load_explore_page(), "text/html")
             return
         filepath = self.resolve_file(path)
-        if filepath and os.path.basename(filepath) != "main.py" and not filepath.endswith(".db"):
+        # শুধু অনুমোদিত ধরনের ফাইল দেওয়া হবে (.py, .db, .env ইত্যাদি নয়)
+        if filepath and os.path.splitext(filepath)[1].lower() in STATIC_EXTS:
             self.serve_file(filepath)
             return
         if path in ("/", "/exploreai.html", "/explore-ai.html"):
@@ -944,8 +946,6 @@ class Handler(BaseHTTPRequestHandler):
         except Exception as e:
             print("error:", repr(e))
             self.reply(500, {"error": "server error"})
-
-FIELD_Q = {k: nfc(q) for k, q in FIELD_Q.items()}
 
 if __name__ == "__main__":
     init_db()
