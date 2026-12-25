@@ -70,7 +70,8 @@ footer{padding:0 0 32px}
 <footer><a class="back" href="index.html">← Go Back</a></footer>
 <script>
   // আপনার main.py সার্ভারের URL দিন (যেমন: "https://your-app.onrender.com/ask" বা "/ask")
-  const API_URL = "https://YOUR-BACKEND-URL.onrender.com/ask";
+<script>
+  const API_URL = "/api";
 
   const $ = id => document.getElementById(id);
 
@@ -89,11 +90,11 @@ footer{padding:0 0 32px}
       const res = await fetch(API_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: text })
+        body: JSON.stringify({ action: "chat", message: text })
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.detail || data.error || "উত্তর আসেনি");
-      r.textContent = data.answer;
+      if (!res.ok) throw new Error(data.error || "উত্তর আসেনি");
+      r.textContent = data.reply ?? data.answer ?? data.message ?? JSON.stringify(data);
     } catch (e) {
       r.textContent = `উত্তর আনা যায়নি: ${e.message}`;
     }
