@@ -915,12 +915,12 @@ function chips(list){for(const q of list){const b=document.createElement("button
  b.onclick=()=>{if(q==="আরেকটু বলো"){$("q").value=q;send();return}replying=q;$("q").placeholder="উত্তর লিখুন: "+q;$("q").focus()};$("log").append(b)}}
 async function load(){reset();const d=await api("history");$("log").textContent="";
  d.messages.forEach(m=>add(m[1],m[0]));$("hist").replaceChildren(new Option("ইতিহাস",""),...d.convs.map(c=>new Option(c[1].slice(0,25),c[0])))}
-const THINK_MIN=30,THINK_MAX=40;  // "ভাবছি" কত সেকেন্ড দেখাবে
+const THINK_MIN=3,THINK_MAX=3;  // "ভাবছি" ৩ সেকেন্ড দেখাবে
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function lock(on){for(const id of["send","new","clear","hist"])$(id).disabled=on}
 async function send(){const q=$("q").value.trim();if(!q||$("send").disabled)return;const reply_to=replying;reset();
  $("q").value="";lock(true);add(q,"user");
- const wait=document.createElement("div");wait.className="m";wait.textContent="দাঁড়াও, ভাবছি...";$("log").append(wait);wait.scrollIntoView();
+ const wait=document.createElement("div");wait.className="m";wait.textContent="দাঁড়াও, ভাবছি... ৩ সেকেন্ড";$("log").append(wait);wait.scrollIntoView();
  const start=Date.now(),total=(THINK_MIN+Math.random()*(THINK_MAX-THINK_MIN))*1000;
  const tick=setInterval(()=>{const left=Math.ceil((total-(Date.now()-start))/1000);
   wait.textContent=left>0?"দাঁড়াও, ভাবছি... "+left.toLocaleString("bn-BD")+" সেকেন্ড":"দাঁড়াও, ভাবছি..."},250);
@@ -946,7 +946,7 @@ window.fetch=async(u,o)=>{let chat=false;
  const box=document.createElement("div");
  box.style.cssText="position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:99999;background:#0f6b5f;color:#fff;padding:10px 16px;border-radius:12px;white-space:nowrap";
  document.body.append(box);
- const end=Date.now()+30000+Math.random()*10000;
+ const end=Date.now()+3000;
  const show=()=>{box.textContent="দাঁড়াও, ভাবছি... "+Math.max(0,Math.ceil((end-Date.now())/1000)).toLocaleString("bn-BD")+" সেকেন্ড"};
  show();const tick=setInterval(show,250);
  try{const r=await real(u,o);let urgent=false;
