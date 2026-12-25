@@ -69,30 +69,50 @@ footer{padding:0 0 32px}
 </main>
 <footer><a class="back" href="index.html">← Go Back</a></footer>
 <script>
-// আসল AI যুক্ত করতে আপনার সার্ভারের লিংক এখানে দিন। এখানে কখনো API key রাখবেন না।
-const API_URL = "";
-const $ = id => document.getElementById(id);
-function add(text, me){const d=document.createElement('div');d.className='msg'+(me?' me':'');d.textContent=text;$('log').appendChild(d);$('log').scrollTop=$('log').scrollHeight;return d}
-function demo(t){
- t=t.toLowerCase();
- if(/idea|আইডিয়া/.test(t))return "কিছু আইডিয়া: অনলাইন খাবার ডেলিভারি, কাপড়ের অনলাইন শপ, ডিজিটাল মার্কেটিং সার্ভিস।";
- if(/plan|প্ল্যান|পরিকল্পনা/.test(t))return "প্ল্যানে রাখুন: পণ্য, ক্রেতা, প্রতিযোগী, খরচ, আয় এবং প্রচারের উপায়।";
- if(/market|মার্কেটিং/.test(t))return "নির্দিষ্ট ক্রেতা ঠিক করুন, নিয়মিত ছোট ভিডিও দিন এবং ক্রেতার রিভিউ শেয়ার করুন।";
- if(/growth|বাড়া/.test(t))return "পুরনো ক্রেতাদের যত্ন নিন, বিক্রির হিসাব রাখুন এবং যা ভালো চলে তাতে জোর দিন।";
- return "এটি ডেমো চ্যাট। আইডিয়া, বিজনেস প্ল্যান, মার্কেটিং বা গ্রোথ নিয়ে জিজ্ঞেস করুন।";
-}
-async function ask(text){
- add(text,true);const r=add('লিখছে...');
- try{
-  if(API_URL){const res=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text})});if(!res.ok)throw 0;r.textContent=(await res.json()).reply}
-  else r.textContent=demo(text);
- }catch(e){r.textContent='উত্তর আনা যায়নি। আবার চেষ্টা করুন।'}
- $('log').scrollTop=$('log').scrollHeight;
-}
-$('f').onsubmit=e=>{e.preventDefault();const v=$('q').value.trim();if(v){$('q').value='';ask(v)}};
-const toChat=()=>$('chat').scrollIntoView({behavior:'smooth'});
-document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{toChat();ask(b.dataset.q)});
-$('go').onclick=()=>{toChat();$('q').focus({preventScroll:true})};
+  // আপনার main.py সার্ভারের URL দিন (যেমন: "https://your-app.onrender.com/ask" বা "/ask")
+  const API_URL = "https://YOUR-BACKEND-URL.onrender.com/ask";
+
+  const $ = id => document.getElementById(id);
+
+  function add(text, me) {
+    const d = document.createElement("div");
+    d.className = me ? "msg me" : "msg";
+    d.textContent = text;
+    $("log").appendChild(d);
+    return d;
+  }
+
+  async function ask(text) {
+    add(text, true);
+    const r = add("লিখছে...", false);
+    try {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question: text })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || data.error || "উত্তর আসেনি");
+      r.textContent = data.answer;
+    } catch (e) {
+      r.textContent = `উত্তর আনা যায়নি: ${e.message}`;
+    }
+    $("log").scrollTop = $("log").scrollHeight;
+  }
+
+  $("f").onsubmit = e => {
+    e.preventDefault();
+    const v = $("q").value.trim();
+    if (!v) return;
+    $("q").value = "";
+    ask(v);
+  };
+
+  const toChat = () => $("chat").scrollIntoView({ behavior: "smooth" });
+  document.querySelectorAll("[data-q]").forEach(b => {
+    b.onclick = () => { toChat(); $("q").value = b.dataset.q; ask(b.dataset.q); };
+  });
+  $("go").onclick = () => { toChat(); $("q").focus({ preventScroll: true }); };
 </script>
 </body>
 </html>
