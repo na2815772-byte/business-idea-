@@ -723,7 +723,7 @@ def respond(token, conv, question, replying_to=""):
         if changed:
             mix = [("planning", 0.6), ("marketing", 0.4)]
         if found:
-            mix = [("finance", 1.0)]
+            mix = [("fiombined_1.0)]
             parts.append("তথ্যটি মনে রাখলাম: " + ", ".join(f"{FIELDS[k][1]} {v:,.0f}" for k, v in found.items()))
         if found or (intent == "status" or (intent == "diagnose" and any(c == "finance" for c, _ in mix))):
             parts.append(analyse(profile))
@@ -753,20 +753,29 @@ def respond(token, conv, question, replying_to=""):
             ups, next_pending = followups(mix, profile, asked)
 
     if not parts:
+        if not parts:
     # সব ক্যাটাগরি থেকে সংগৃহীত তথ্য/সারাংশ একত্রিত করা
     combined_notes = []
-    for category_name, items in categories_data.items():
-        if items:
-            summary = " ; ".join(str(item) for item in items[:3])
-            combined_notes.append(f"{category_name}: {summary}")
+
+    for category_name, items in (categories_data or {}).items():
+        if not items:
+            continue
+
+        if isinstance(items, dict):
+            items = [f"{key}: {value}" for key, value in items.items()]
+        elif not isinstance(items, (list, tuple, set)):
+            items = [items]
+
+        summary = " ; ".join(str(item) for item in list(items)[:3])
+        combined_notes.append(f"{category_name}: {summary}")
 
     if combined_notes:
         parts.append(
-            "সরাসরি মিল পাওয়া যায়নি, তবে সংশ্লিষ্ট ক্যাটাগরিগুলোর তথ্য নিচে দেওয়া হলো:\n"
+            "সরাসরি মিল পাওয়া যায়নি, তবে সংশ্লিষ্ট ক্যাটাগরিগুলোর তথ্য নিচে দেওয়া হলো:\n"
             + "\n".join(combined_notes)
         )
     else:
-        parts.append("দুঃখিত, এই বিষয়ে কোনো তথ্য পাওয়া যায়নি।")
+        parts.append("দুঃখিত, এই বিষয়ে কোনো তথ্য পাওয়া যায়নি।")
         parts.append(logical_guess_answer(question, info, verbs, profile))
         synth, synth_qs, synth_mix = synthesize_all_categories(token, question, words, last.get("cats"))
         parts.append(synth)
