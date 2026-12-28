@@ -1,35 +1,35 @@
 {
-  "id": "/",
+  "id": "/business-idea/",
   "name": "Business Idea | Grow Your Business",
   "short_name": "Business Idea",
   "description": "Plan and grow your business with Business Idea.",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "/business-idea/",
+  "scope": "/business-idea/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#071b18",
   "theme_color": "#13c997",
   "icons": [
     {
-      "src": "/icons/icon-192.png",
+      "src": "/business-idea/icons/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icons/icon-512.png",
+      "src": "/business-idea/icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icons/maskable-192.png",
+      "src": "/business-idea/icons/maskable-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "/icons/maskable-512.png",
+      "src": "/business-idea/icons/maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
