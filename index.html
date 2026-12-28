@@ -346,6 +346,11 @@ ${spark(175,45,1)}${spark(338,108,.8)}${spark(194,128,.6)}
 ${card(12,82,112,"float2","Grow Your","Business")}
 ${card(382,48,108,"float","Plan Better","Smart Idea")}
 ${card(390,344,104,"float2","Achieve","More")}`;
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js");
+    });
+}
 </script>
 </body>
 </html>
